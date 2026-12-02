@@ -159,7 +159,7 @@ async function apiRequest(endpoint, options = {}) {
 }
 
 // ============================================================
-//  FUNÇÕES DE TAREFAS (COM OBSERVAÇÃO)
+//  FUNÇÕES DE TAREFAS (COM OBSERVAÇÃO E VENDEDOR)
 // ============================================================
 
 async function carregarTarefas() {
@@ -174,10 +174,10 @@ async function carregarTarefasAssistencia() {
     return response.json();
 }
 
-async function criarTarefa(titulo, tag, subtarefas, responsaveis = [], prazo = null, observacao = null) {
+async function criarTarefa(titulo, tag, subtarefas, responsaveis = [], prazo = null, observacao = null, vendedor = null) {
     const response = await apiRequest('/tarefas', {
         method: 'POST',
-        body: JSON.stringify({ titulo, tag, subtarefas, responsaveis, prazo, observacao })
+        body: JSON.stringify({ titulo, tag, subtarefas, responsaveis, prazo, observacao, vendedor })
     });
     if (!response.ok) {
         const data = await response.json();
@@ -186,10 +186,10 @@ async function criarTarefa(titulo, tag, subtarefas, responsaveis = [], prazo = n
     return response.json();
 }
 
-async function atualizarTarefa(id, titulo, tag, subtarefas, responsaveis = [], prazo = null, observacao = null) {
+async function atualizarTarefa(id, titulo, tag, subtarefas, responsaveis = [], prazo = null, observacao = null, vendedor = null) {
     const response = await apiRequest(`/tarefas/${id}`, {
         method: 'PUT',
-        body: JSON.stringify({ titulo, tag, subtarefas, responsaveis, prazo, observacao })
+        body: JSON.stringify({ titulo, tag, subtarefas, responsaveis, prazo, observacao, vendedor })
     });
     if (!response.ok) {
         const data = await response.json();

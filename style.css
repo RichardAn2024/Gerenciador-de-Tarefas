@@ -447,6 +447,12 @@ body.modal-open {
     font-weight: 600;
 }
 
+.tag.vendedor {
+    background: #ede7f6;
+    color: #4527a0;
+    font-weight: 600;
+}
+
 /* --- Ações do card --- */
 .task-actions {
     display: flex;

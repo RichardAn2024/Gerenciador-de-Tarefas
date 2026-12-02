@@ -27,11 +27,13 @@ const userName = document.getElementById('userName');
 const searchInput = document.getElementById('searchInput');
 const clearSearchBtn = document.getElementById('clearSearchBtn');
 const sortBy = document.getElementById('sortBy');
+const filterStatus = document.getElementById('filterStatus');
 
 // --- Modal de Criação ---
 const createModal = document.getElementById('createModal');
 const createTitle = document.getElementById('createTitle');
 const createTag = document.getElementById('createTag');
+const createVendedor = document.getElementById('createVendedor');
 const createResponsaveis = document.getElementById('createResponsaveis');
 const createPrazo = document.getElementById('createPrazo');
 const createObservacao = document.getElementById('createObservacao');
@@ -45,6 +47,7 @@ const closeCreateModalBtn = document.getElementById('closeCreateModalBtn');
 const editModal = document.getElementById('editModal');
 const editTitle = document.getElementById('editTitle');
 const editTag = document.getElementById('editTag');
+const editVendedor = document.getElementById('editVendedor');
 const editResponsaveis = document.getElementById('editResponsaveis');
 const editPrazo = document.getElementById('editPrazo');
 const editObservacao = document.getElementById('editObservacao');
@@ -410,7 +413,7 @@ function addPageNumberToContainer(container, page) {
 }
 
 // ============================================================
-//  CRIAÇÃO DO CARD (COM DATA DE FINALIZAÇÃO)
+//  CRIAÇÃO DO CARD (COM DATA DE FINALIZAÇÃO E VENDEDOR)
 // ============================================================
 
 function createTaskCard(task) {
@@ -572,6 +575,14 @@ function createTaskCard(task) {
         tagsContainer.appendChild(span);
     }
 
+    // --- TAG DO VENDEDOR ---
+    if (task.vendedor) {
+        const spanVend = document.createElement('span');
+        spanVend.className = 'tag vendedor';
+        spanVend.textContent = `👔 ${task.vendedor}`;
+        tagsContainer.appendChild(spanVend);
+    }
+
     const actions = document.createElement('div');
     actions.className = 'task-actions';
 
@@ -698,10 +709,7 @@ async function moveTask(id, direction, targetStatus = null) {
         }
         await atualizarStatusTarefa(id, newStatus);
         task.status = newStatus;
-
-        // --- MÁGICA: Recarrega os dados do servidor na hora ---
         await carregarTarefasDoServidor();
-
     } catch (error) { alert(error.message); }
 }
 
@@ -749,18 +757,19 @@ async function toggleSubtask(taskId, subtaskId) {
 function openCreateModal() {
     createTitle.value = '';
     createTag.value = 'assistencia';
+    if (createVendedor) createVendedor.value = '';
     Array.from(createResponsaveis.options).forEach(opt => opt.selected = false);
     createPrazo.value = '';
     createObservacao.value = '';
     subtaskList.innerHTML = '';
     createModal.classList.add('active');
-    document.body.classList.add('modal-open'); // Trava a rolagem do fundo
+    document.body.classList.add('modal-open');
     createTitle.focus();
 }
 
 function closeCreateModal() {
     createModal.classList.remove('active');
-    document.body.classList.remove('modal-open'); // Destrava a rolagem do fundo
+    document.body.classList.remove('modal-open');
 }
 
 function addSubtaskInput(container) {
@@ -831,13 +840,14 @@ async function createTask() {
     const titulo = createTitle.value.trim();
     if (!titulo) return alert('Digite um título.');
     const tag = 'assistencia';
+    const vendedor = createVendedor ? (createVendedor.value || null) : null;
     const responsaveis = Array.from(createResponsaveis.selectedOptions).map(opt => parseInt(opt.value)).filter(id => !isNaN(id) && id > 0);
     const prazo = createPrazo.value || null;
     const observacao = createObservacao.value.trim() || null;
     const subtarefas = getSubtasksFromContainer(subtaskList);
 
     try {
-        await criarTarefa(titulo, tag, subtarefas, responsaveis, prazo, observacao);
+        await criarTarefa(titulo, tag, subtarefas, responsaveis, prazo, observacao, vendedor);
         await carregarTarefasDoServidor();
         closeCreateModal();
         render();
@@ -850,18 +860,19 @@ function openEditModal(taskId) {
     editingTaskId = taskId;
     editTitle.value = task.titulo;
     editTag.value = task.tag || 'assistencia';
+    if (editVendedor) editVendedor.value = task.vendedor || '';
     Array.from(editResponsaveis.options).forEach(opt => opt.selected = (task.responsaveis_ids || []).includes(parseInt(opt.value)));
     editPrazo.value = task.prazo || '';
     editObservacao.value = task.observacao || '';
     loadSubtasksIntoContainer(editSubtaskList, task.subtarefas || []);
     editModal.classList.add('active');
-    document.body.classList.add('modal-open'); // Trava a rolagem do fundo
+    document.body.classList.add('modal-open');
     editTitle.focus();
 }
 
 function closeEditModal() {
     editModal.classList.remove('active');
-    document.body.classList.remove('modal-open'); // Destrava a rolagem do fundo
+    document.body.classList.remove('modal-open');
     editingTaskId = null;
 }
 
@@ -870,13 +881,14 @@ async function salvarEdicaoComVerificacao() {
     const titulo = editTitle.value.trim();
     if (!titulo) return alert('O título não pode ficar vazio.');
     const tag = 'assistencia';
+    const vendedor = editVendedor ? (editVendedor.value || null) : null;
     const responsaveis = Array.from(editResponsaveis.selectedOptions).map(opt => parseInt(opt.value)).filter(id => !isNaN(id) && id > 0);
     const prazo = editPrazo.value || null;
     const observacao = editObservacao.value.trim() || null;
     const subtarefas = getEditSubtasks();
 
     try {
-        await atualizarTarefa(editingTaskId, titulo, tag, subtarefas, responsaveis, prazo, observacao);
+        await atualizarTarefa(editingTaskId, titulo, tag, subtarefas, responsaveis, prazo, observacao, vendedor);
         await carregarTarefasDoServidor();
         const task = tarefas.find(t => t.id === editingTaskId);
         if (task && task.subtarefas && task.subtarefas.length > 0) await verificarEAtualizarStatusTarefa(editingTaskId);
@@ -892,7 +904,7 @@ function confirmarExclusao(taskId) {
     confirmTitle.textContent = '🗑️ Excluir Tarefa';
     confirmMessage.textContent = 'Tem certeza que deseja excluir esta tarefa permanentemente?';
     confirmModal.classList.add('active');
-    document.body.classList.add('modal-open'); // Trava a rolagem do fundo
+    document.body.classList.add('modal-open');
     confirmActionBtn.onclick = executarExclusao;
 }
 
@@ -908,7 +920,7 @@ async function executarExclusao() {
 
 function closeConfirmModal() {
     confirmModal.classList.remove('active');
-    document.body.classList.remove('modal-open'); // Destrava a rolagem do fundo
+    document.body.classList.remove('modal-open');
     pendingDeleteId = null;
 }
 
@@ -917,7 +929,7 @@ async function clearAllTasks() {
     confirmTitle.textContent = '⚠️ Limpar Todas as Tarefas';
     confirmMessage.textContent = `Tem certeza que deseja excluir TODAS as ${tarefas.length} tarefas de assistência?`;
     confirmModal.classList.add('active');
-    document.body.classList.add('modal-open'); // Trava a rolagem do fundo
+    document.body.classList.add('modal-open');
     confirmActionBtn.onclick = async () => {
         try {
             for (const task of tarefas) await deletarTarefa(task.id);
@@ -965,24 +977,6 @@ function formatarData(dataStr) {
     } catch { return dataStr; }
 }
 
-document.querySelectorAll('.filter-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        currentFilter = btn.dataset.filter;
-        currentPage = 1;
-        render();
-    });
-});
-
-if (filterResponsavel) {
-    filterResponsavel.addEventListener('change', () => {
-        currentResponsavelFilter = filterResponsavel.value;
-        currentPage = 1;
-        render();
-    });
-}
-
 function configurarEventos() {
     openCreateBtn.addEventListener('click', openCreateModal);
     saveCreateBtn.addEventListener('click', createTask);
@@ -1016,6 +1010,22 @@ function configurarEventos() {
     searchInput.addEventListener('input', (e) => { currentSearchTerm = e.target.value; currentPage = 1; render(); });
     clearSearchBtn.addEventListener('click', () => { searchInput.value = ''; currentSearchTerm = ''; currentPage = 1; render(); searchInput.focus(); });
     if (sortBy) sortBy.addEventListener('change', () => { currentSort = sortBy.value; currentPage = 1; render(); });
+
+    if (filterStatus) {
+        filterStatus.addEventListener('change', () => {
+            currentFilter = filterStatus.value;
+            currentPage = 1;
+            render();
+        });
+    }
+
+    if (filterResponsavel) {
+        filterResponsavel.addEventListener('change', () => {
+            currentResponsavelFilter = filterResponsavel.value;
+            currentPage = 1;
+            render();
+        });
+    }
 
     document.querySelectorAll('#prevPageBtnTop, #prevPageBtnBottom').forEach(btn => {
         if (btn) btn.addEventListener('click', () => { if (currentPage > 1) { currentPage--; render(); } });

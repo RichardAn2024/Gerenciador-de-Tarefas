@@ -37,6 +37,7 @@ const filterStatus = document.getElementById('filterStatus');
 const createModal = document.getElementById('createModal');
 const createTitle = document.getElementById('createTitle');
 const createTag = document.getElementById('createTag');
+const createVendedor = document.getElementById('createVendedor');
 const createResponsaveis = document.getElementById('createResponsaveis');
 const createPrazo = document.getElementById('createPrazo');
 const createObservacao = document.getElementById('createObservacao');
@@ -50,6 +51,7 @@ const closeCreateModalBtn = document.getElementById('closeCreateModalBtn');
 const editModal = document.getElementById('editModal');
 const editTitle = document.getElementById('editTitle');
 const editTag = document.getElementById('editTag');
+const editVendedor = document.getElementById('editVendedor');
 const editResponsaveis = document.getElementById('editResponsaveis');
 const editPrazo = document.getElementById('editPrazo');
 const editObservacao = document.getElementById('editObservacao');
@@ -301,7 +303,6 @@ function render() {
     updateCounters();
     updateStats();
 
-    // Se a cortina do Gantt estiver aberta, atualiza o gráfico
     const panel = document.getElementById('curtainPanel');
     if (panel && panel.classList.contains('open')) {
         renderGantt();
@@ -401,7 +402,7 @@ function addPageNumberToContainer(container, page) {
 }
 
 // ============================================================
-//  CRIAÇÃO DO CARD (COM DATA DE FINALIZAÇÃO)
+//  CRIAÇÃO DO CARD (COM DATA DE FINALIZAÇÃO E VENDEDOR)
 // ============================================================
 
 function createTaskCard(task) {
@@ -559,6 +560,14 @@ function createTaskCard(task) {
         tagsContainer.appendChild(span);
     }
 
+    // --- TAG DO VENDEDOR ---
+    if (task.vendedor) {
+        const spanVend = document.createElement('span');
+        spanVend.className = 'tag vendedor';
+        spanVend.textContent = `👔 ${task.vendedor}`;
+        tagsContainer.appendChild(spanVend);
+    }
+
     const actions = document.createElement('div');
     actions.className = 'task-actions';
 
@@ -676,10 +685,7 @@ async function moveTask(id, direction, targetStatus = null) {
         }
         await atualizarStatusTarefa(id, newStatus);
         task.status = newStatus;
-
-        // --- MÁGICA: Recarrega os dados do servidor na hora ---
         await carregarTarefasDoServidor();
-
     } catch (error) { alert(error.message); }
 }
 
@@ -727,6 +733,7 @@ async function toggleSubtask(taskId, subtaskId) {
 function openCreateModal() {
     createTitle.value = '';
     createTag.value = '';
+    if (createVendedor) createVendedor.value = '';
     Array.from(createResponsaveis.options).forEach(opt => opt.selected = false);
     createPrazo.value = '';
     createObservacao.value = '';
@@ -809,13 +816,14 @@ async function createTask() {
     const titulo = createTitle.value.trim();
     if (!titulo) return alert('Digite um título.');
     const tag = createTag.value;
+    const vendedor = createVendedor ? (createVendedor.value || null) : null;
     const responsaveis = Array.from(createResponsaveis.selectedOptions).map(opt => parseInt(opt.value)).filter(id => !isNaN(id) && id > 0);
     const prazo = createPrazo.value || null;
     const observacao = createObservacao.value.trim() || null;
     const subtarefas = getSubtasksFromContainer(subtaskList);
 
     try {
-        await criarTarefa(titulo, tag, subtarefas, responsaveis, prazo, observacao);
+        await criarTarefa(titulo, tag, subtarefas, responsaveis, prazo, observacao, vendedor);
         await carregarTarefasDoServidor();
         closeCreateModal();
         render();
@@ -828,6 +836,7 @@ function openEditModal(taskId) {
     editingTaskId = taskId;
     editTitle.value = task.titulo;
     editTag.value = task.tag || '';
+    if (editVendedor) editVendedor.value = task.vendedor || '';
     Array.from(editResponsaveis.options).forEach(opt => opt.selected = (task.responsaveis_ids || []).includes(parseInt(opt.value)));
     editPrazo.value = task.prazo || '';
     editObservacao.value = task.observacao || '';
@@ -848,13 +857,14 @@ async function salvarEdicaoComVerificacao() {
     const titulo = editTitle.value.trim();
     if (!titulo) return alert('O título não pode ficar vazio.');
     const tag = editTag.value;
+    const vendedor = editVendedor ? (editVendedor.value || null) : null;
     const responsaveis = Array.from(editResponsaveis.selectedOptions).map(opt => parseInt(opt.value)).filter(id => !isNaN(id) && id > 0);
     const prazo = editPrazo.value || null;
     const observacao = editObservacao.value.trim() || null;
     const subtarefas = getEditSubtasks();
 
     try {
-        await atualizarTarefa(editingTaskId, titulo, tag, subtarefas, responsaveis, prazo, observacao);
+        await atualizarTarefa(editingTaskId, titulo, tag, subtarefas, responsaveis, prazo, observacao, vendedor);
         await carregarTarefasDoServidor();
         const task = tarefas.find(t => t.id === editingTaskId);
         if (task && task.subtarefas && task.subtarefas.length > 0) await verificarEAtualizarStatusTarefa(editingTaskId);
@@ -951,7 +961,6 @@ async function verificarNotificacoes() {
     if (!usuarioLogado) return;
 
     try {
-        // --- LÓGICA DE LIMPEZA SEMANAL ---
         const lastCleanKey = `lastClean_${usuarioLogado.id}`;
         const lastClean = localStorage.getItem(lastCleanKey);
         const now = new Date();
@@ -972,7 +981,6 @@ async function verificarNotificacoes() {
         const response = await apiRequest(`/notificacoes?dias=${diasParaBuscar}`);
         notificacoesGlobais = await response.json();
 
-        // Lógica do badge (bolinha vermelha)
         const lastReadKey = `lastRead_${usuarioLogado.id}`;
         const lastRead = localStorage.getItem(lastReadKey);
 
@@ -980,7 +988,6 @@ async function verificarNotificacoes() {
         if (!lastRead) {
             unreadCount = notificacoesGlobais.length;
         } else {
-            // O Update SEMPRE conta como não lido
             unreadCount = notificacoesGlobais.filter(n =>
                 n.tipo === 'update' || new Date(n.data) > new Date(lastRead)
             ).length;
@@ -994,7 +1001,6 @@ async function verificarNotificacoes() {
         }
 
         renderNotificacoes(lastRead);
-
     } catch (error) {
         console.error('Erro ao buscar notificações:', error);
     }
@@ -1010,7 +1016,6 @@ function renderNotificacoes(lastRead) {
     }
 
     notificacoesGlobais.forEach(n => {
-        // O Update SEMPRE aparece destacado
         const isUnread = n.tipo === 'update' || !lastRead || new Date(n.data) > new Date(lastRead);
 
         const item = document.createElement('div');
@@ -1038,7 +1043,6 @@ function formatarDataHora(dataStr) {
 
 // ============================================================
 //  LÓGICA DA CORTINA LATERAL E GRÁFICO DE GANTT
-//  (AJUSTADA PARA CABER NA TELA SEM ROLAGEM E SEM CORTAR O HEADER)
 // ============================================================
 
 function toggleCurtain() {
@@ -1049,7 +1053,6 @@ function toggleCurtain() {
         tab.classList.toggle('open');
         panel.classList.toggle('open');
 
-        // Se a cortina abriu, espera a transição terminar e renderiza o gráfico
         if (panel.classList.contains('open')) {
             let rendered = false;
             const onEnd = () => {
@@ -1060,7 +1063,6 @@ function toggleCurtain() {
             };
             panel.addEventListener('transitionend', onEnd);
 
-            // Fallback: se transitionend não disparar, renderiza mesmo assim
             setTimeout(() => {
                 if (!rendered && panel.classList.contains('open')) {
                     rendered = true;
@@ -1071,7 +1073,6 @@ function toggleCurtain() {
     }
 }
 
-// Fechar a cortina se clicar fora dela
 document.addEventListener('click', (e) => {
     const panel = document.getElementById('curtainPanel');
     const tab = document.getElementById('curtainTab');
@@ -1096,7 +1097,6 @@ function renderGantt() {
         return;
     }
 
-    // --- Calcula o range de datas (min start, max end) ---
     let minDate = null;
     let maxDate = null;
 
@@ -1107,7 +1107,6 @@ function renderGantt() {
         if (!maxDate || fim > maxDate) maxDate = fim;
     });
 
-    // Margem de 1 dia pra cada lado
     minDate = new Date(minDate);
     minDate.setDate(minDate.getDate() - 1);
     maxDate = new Date(maxDate);
@@ -1115,19 +1114,15 @@ function renderGantt() {
 
     const diasTotais = Math.ceil((maxDate - minDate) / (1000 * 60 * 60 * 24)) + 1;
 
-    // --- Mede o espaço disponível na cortina ---
     const larguraDisponivel = ganttContainer.clientWidth || window.innerWidth;
     const alturaDisponivel = ganttContainer.clientHeight || (window.innerHeight - 100);
 
-    // Coluna do lado esquerdo do Frappe (nomes das tarefas) ~ 200px
     const larguraListaNomes = 200;
     const larguraParaBarras = Math.max(larguraDisponivel - larguraListaNomes - 20, 300);
 
-    // Calcula column_width pra caber todos os dias SEM rolagem horizontal
     let columnWidth = Math.floor(larguraParaBarras / diasTotais);
-    if (columnWidth < 18) columnWidth = 18; // mínimo legível
+    if (columnWidth < 18) columnWidth = 18;
 
-    // --- Calcula quantas linhas cabem sem rolagem vertical ---
     const headerHeight = 50;
     const barHeight = 24;
     const padding = 20;
@@ -1135,7 +1130,6 @@ function renderGantt() {
     const linhaMinima = 38;
     const linhasQueCabem = Math.max(Math.floor(espacoParaBarras / linhaMinima), 1);
 
-    // Se tem mais tarefas do que cabe, reduz a altura da barra/padding
     let barHeightFinal = barHeight;
     let paddingFinal = padding;
     if (tarefasComPrazo.length > linhasQueCabem) {
@@ -1185,17 +1179,14 @@ function renderGantt() {
         }
     });
 
-    // --- Ajuste fino: NÃO cortar o cabeçalho de datas nem os nomes ---
     setTimeout(() => {
         const wrapper = ganttContainer.querySelector('.gantt-container');
         if (wrapper) {
             wrapper.style.width = '100%';
             wrapper.style.height = '100%';
-            // Não força overflow:hidden — deixa o Frappe rolar se precisar
             wrapper.style.overflowX = 'hidden';
             wrapper.style.overflowY = 'auto';
         }
-        // NÃO mexer no preserveAspectRatio — ele que estava achatando o SVG
     }, 50);
 }
 
@@ -1237,7 +1228,6 @@ function configurarEventos() {
     clearSearchBtn.addEventListener('click', () => { searchInput.value = ''; currentSearchTerm = ''; currentPage = 1; render(); searchInput.focus(); });
     if (sortBy) sortBy.addEventListener('change', () => { currentSort = sortBy.value; currentPage = 1; render(); });
 
-    // Evento do novo Select de Status
     if (filterStatus) {
         filterStatus.addEventListener('change', () => {
             currentFilter = filterStatus.value;
@@ -1261,7 +1251,6 @@ function configurarEventos() {
         if (btn) btn.addEventListener('click', () => { if (currentPage < totalPages) { currentPage++; render(); } });
     });
 
-    // Eventos de Notificação
     if (notificationBtn) {
         notificationBtn.addEventListener('click', () => {
             notificationModal.classList.add('active');

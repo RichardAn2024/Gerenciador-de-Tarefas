@@ -46,7 +46,12 @@ async function getUsuarioByEmail(email) {
 }
 
 async function getAllUsuarios() {
-    const [rows] = await db.query('SELECT id, nome, email, is_admin, status, criado_em FROM usuarios ORDER BY criado_em DESC');
+    const [rows] = await db.query(`
+        SELECT id, nome, email, is_admin, status, criado_em,
+               (SELECT COUNT(*) FROM tarefas WHERE usuario_id = usuarios.id) as total_tarefas
+        FROM usuarios
+        ORDER BY criado_em DESC
+    `);
     return rows || [];
 }
 
@@ -75,7 +80,7 @@ async function deleteUsuario(id) {
 async function getTarefas() {
     try {
         const [rows] = await db.query(`
-            SELECT t.*, t.aprovado, t.observacao,
+            SELECT t.*, t.aprovado, t.observacao, t.vendedor,
                    u.nome as criador_nome,
                    GROUP_CONCAT(DISTINCT r.usuario_id) as responsaveis_ids,
                    GROUP_CONCAT(DISTINCT u2.nome) as responsaveis_nomes
@@ -122,7 +127,7 @@ async function getTarefas() {
 async function getTarefasAssistencia() {
     try {
         const [rows] = await db.query(`
-            SELECT t.*, t.aprovado, t.observacao,
+            SELECT t.*, t.aprovado, t.observacao, t.vendedor,
                    u.nome as criador_nome,
                    GROUP_CONCAT(DISTINCT r.usuario_id) as responsaveis_ids,
                    GROUP_CONCAT(DISTINCT u2.nome) as responsaveis_nomes
@@ -170,11 +175,11 @@ async function getTarefasAssistencia() {
 //  CREATE / UPDATE / STATUS
 // ============================================================
 
-async function createTarefa(usuario_id, titulo, tag, subtarefas, responsaveis, prazo, observacao) {
+async function createTarefa(usuario_id, titulo, tag, subtarefas, responsaveis, prazo, observacao, vendedor) {
     let prazoFormatado = prazo ? (prazo.includes('T') ? prazo.split('T')[0] : prazo) : null;
     const [result] = await db.query(
-        'INSERT INTO tarefas (usuario_id, titulo, tag, prazo, aprovado, observacao) VALUES (?, ?, ?, ?, ?, ?)',
-        [usuario_id, titulo, tag || '', prazoFormatado, 0, observacao || null]
+        'INSERT INTO tarefas (usuario_id, titulo, tag, prazo, aprovado, observacao, vendedor) VALUES (?, ?, ?, ?, ?, ?, ?)',
+        [usuario_id, titulo, tag || '', prazoFormatado, 0, observacao || null, vendedor || null]
     );
     const tarefaId = result.insertId;
 
@@ -187,9 +192,12 @@ async function createTarefa(usuario_id, titulo, tag, subtarefas, responsaveis, p
     return tarefaId;
 }
 
-async function updateTarefa(id, titulo, tag, subtarefas, responsaveis, prazo, observacao) {
+async function updateTarefa(id, titulo, tag, subtarefas, responsaveis, prazo, observacao, vendedor) {
     let prazoFormatado = prazo ? (prazo.includes('T') ? prazo.split('T')[0] : prazo) : null;
-    await db.query('UPDATE tarefas SET titulo = ?, tag = ?, prazo = ?, observacao = ? WHERE id = ?', [titulo, tag || '', prazoFormatado, observacao || null, id]);
+    await db.query(
+        'UPDATE tarefas SET titulo = ?, tag = ?, prazo = ?, observacao = ?, vendedor = ? WHERE id = ?',
+        [titulo, tag || '', prazoFormatado, observacao || null, vendedor || null, id]
+    );
     await db.query('DELETE FROM subtarefas WHERE tarefa_id = ?', [id]);
     for (const sub of (subtarefas || [])) {
         await db.query('INSERT INTO subtarefas (tarefa_id, texto, concluida) VALUES (?, ?, ?)', [id, sub.texto, sub.concluida || 0]);
@@ -279,22 +287,22 @@ app.get('/api/tarefas', async (req, res) => { res.json(await getTarefas()); });
 app.get('/api/tarefas/assistencia', async (req, res) => { res.json(await getTarefasAssistencia()); });
 
 app.post('/api/tarefas', async (req, res) => {
-    const { titulo, tag, subtarefas, responsaveis, prazo, observacao } = req.body;
+    const { titulo, tag, subtarefas, responsaveis, prazo, observacao, vendedor } = req.body;
     const usuarioId = getUsuarioIdFromToken(req.headers.authorization);
-    const id = await createTarefa(usuarioId, titulo, tag, subtarefas, responsaveis, prazo, observacao);
+    const id = await createTarefa(usuarioId, titulo, tag, subtarefas, responsaveis, prazo, observacao, vendedor);
     res.json({ id, mensagem: 'Tarefa criada!' });
 });
 
 app.post('/api/tarefas/assistencia', async (req, res) => {
-    const { titulo, tag, subtarefas, responsaveis, prazo, observacao } = req.body;
+    const { titulo, tag, subtarefas, responsaveis, prazo, observacao, vendedor } = req.body;
     const usuarioId = getUsuarioIdFromToken(req.headers.authorization);
-    const id = await createTarefa(usuarioId, titulo, 'assistencia', subtarefas, responsaveis, prazo, observacao);
+    const id = await createTarefa(usuarioId, titulo, 'assistencia', subtarefas, responsaveis, prazo, observacao, vendedor);
     res.json({ id, mensagem: 'Tarefa criada!' });
 });
 
 app.put('/api/tarefas/:id', async (req, res) => {
-    const { titulo, tag, subtarefas, responsaveis, prazo, observacao } = req.body;
-    await updateTarefa(parseInt(req.params.id), titulo, tag, subtarefas, responsaveis, prazo, observacao);
+    const { titulo, tag, subtarefas, responsaveis, prazo, observacao, vendedor } = req.body;
+    await updateTarefa(parseInt(req.params.id), titulo, tag, subtarefas, responsaveis, prazo, observacao, vendedor);
     res.json({ mensagem: 'Tarefa atualizada!' });
 });
 
@@ -352,7 +360,6 @@ app.get('/api/notificacoes', async (req, res) => {
             });
         });
 
-        // Notificação de atualização com ID e DATA DINÂMICA
         notificacoes.push({
             id: 'update-2',
             tipo: 'update',

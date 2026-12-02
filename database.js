@@ -51,7 +51,7 @@ async function inicializarBanco() {
         `);
         console.log('✅ Tabela usuarios criada/verificada');
 
-        // 2. Tabela de tarefas - COM OBSERVACAO
+        // 2. Tabela de tarefas - COM OBSERVACAO E VENDEDOR
         await db.query(`
             CREATE TABLE IF NOT EXISTS tarefas (
                 id INT PRIMARY KEY AUTO_INCREMENT,
@@ -59,6 +59,7 @@ async function inicializarBanco() {
                 titulo VARCHAR(255) NOT NULL,
                 status ENUM('todo', 'doing', 'approval', 'done') DEFAULT 'todo',
                 tag VARCHAR(50),
+                vendedor VARCHAR(100) NULL,
                 prazo DATE NULL,
                 aprovado TINYINT DEFAULT 0,
                 data_finalizacao DATE NULL,
@@ -68,6 +69,24 @@ async function inicializarBanco() {
             )
         `);
         console.log('✅ Tabela tarefas criada/verificada');
+
+        // 2.1. Garantir coluna vendedor em bancos já existentes
+        try {
+            const [cols] = await db.query(`
+                SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS
+                WHERE TABLE_SCHEMA = DATABASE()
+                  AND TABLE_NAME = 'tarefas'
+                  AND COLUMN_NAME = 'vendedor'
+            `);
+            if (cols.length === 0) {
+                await db.query(`ALTER TABLE tarefas ADD COLUMN vendedor VARCHAR(100) NULL AFTER tag`);
+                console.log('✅ Coluna vendedor adicionada em tarefas');
+            } else {
+                console.log('✅ Coluna vendedor já existe');
+            }
+        } catch (e) {
+            console.error('⚠️ Erro ao verificar/criar coluna vendedor:', e.message);
+        }
 
         // 3. Tabela de subtarefas
         await db.query(`
