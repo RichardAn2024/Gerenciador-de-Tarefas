@@ -484,6 +484,31 @@ function createTaskCard(task) {
         card.appendChild(responsavelEl);
     }
 
+    // --- VENDEDOR (abaixo do responsável) ---
+    if (task.vendedor) {
+        const vendedorEl = document.createElement('div');
+        vendedorEl.className = 'task-vendedor';
+        vendedorEl.innerHTML = `👔 <strong>Vendedor:</strong> ${task.vendedor}`;
+        vendedorEl.style.cssText = 'font-size: 12px; color: #4527a0; background: #ede7f6; border: 1px solid #b39ddb; padding: 2px 10px; border-radius: 12px; display: inline-block; margin-bottom: 4px; margin-left: 4px;';
+        card.appendChild(vendedorEl);
+    }
+
+    // --- TAG (abaixo do vendedor) ---
+    if (task.tag) {
+        const tagEl = document.createElement('div');
+        tagEl.className = 'task-tag';
+        const icons = { assistencia: '🔧', urgent: '🔴', important: '🟡', tranquilo: '🔵' };
+        const tagName = task.tag === 'assistencia' ? 'Assistência' : task.tag === 'tranquilo' ? 'Tranquilo' : task.tag.charAt(0).toUpperCase() + task.tag.slice(1);
+        tagEl.innerHTML = `🏷️ <strong>Tag:</strong> ${icons[task.tag] || ''} ${tagName}`;
+
+        if (task.tag === 'assistencia') {
+            tagEl.style.cssText = 'font-size: 12px; color: #1565C0; background: #e3f2fd; border: 1px solid #90caf9; padding: 2px 10px; border-radius: 12px; display: inline-block; margin-bottom: 4px; margin-left: 4px;';
+        } else {
+            tagEl.style.cssText = 'font-size: 12px; color: #4a4a4a; background: #eef2f7; border: 1px solid #d0d4da; padding: 2px 10px; border-radius: 12px; display: inline-block; margin-bottom: 4px; margin-left: 4px;';
+        }
+        card.appendChild(tagEl);
+    }
+
     const dateEl = document.createElement('div');
     dateEl.className = 'task-date';
     dateEl.innerHTML = `📅 Criado: ${formatarData(task.data_criacao)}`;
@@ -562,26 +587,6 @@ function createTaskCard(task) {
 
     const tagsContainer = document.createElement('div');
     tagsContainer.className = 'task-tags';
-    if (task.tag) {
-        const span = document.createElement('span');
-        span.className = `tag ${task.tag}`;
-        const icons = { assistencia: '🔧', urgent: '🔴', important: '🟡', tranquilo: '🔵' };
-        const tagName = task.tag === 'assistencia' ? 'Assistência' : task.tag === 'tranquilo' ? 'Tranquilo' : task.tag.charAt(0).toUpperCase() + task.tag.slice(1);
-        span.textContent = `${icons[task.tag] || ''} ${tagName}`;
-        if (task.tag === 'assistencia') {
-            span.style.background = '#e3f2fd';
-            span.style.color = '#1565C0';
-        }
-        tagsContainer.appendChild(span);
-    }
-
-    // --- TAG DO VENDEDOR ---
-    if (task.vendedor) {
-        const spanVend = document.createElement('span');
-        spanVend.className = 'tag vendedor';
-        spanVend.textContent = `👔 ${task.vendedor}`;
-        tagsContainer.appendChild(spanVend);
-    }
 
     const actions = document.createElement('div');
     actions.className = 'task-actions';
