@@ -1,6 +1,6 @@
 /* ============================================================
    style.css - Todos os estilos do VolControl
-   (COM CORTINA EM TELA CHEIA, GANTT E LAYOUT AJUSTADO)
+   (COM TEMA NATALINO, NEVE VISÍVEL, GANTT E LAYOUT AJUSTADO)
    ============================================================ */
 
 /* --- Reset e Estilos Globais --- */
@@ -499,6 +499,21 @@ body.modal-open {
     transform: scale(1.1);
 }
 
+/* --- Botão de Standby --- */
+.standby-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 14px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    transition: 0.15s;
+}
+
+.standby-btn:hover {
+    background: #f0f1f4;
+}
+
 /* --- Drag & Drop --- */
 .column.drag-over {
     background: #e3e9f5;
@@ -630,7 +645,6 @@ body.modal-open {
     padding: 24px 32px;
     overflow-y: auto;
     flex: 1;
-    /* permite que o body ocupe o espaço restante e role */
     min-height: 0;
 }
 
@@ -638,8 +652,6 @@ body.modal-open {
    CORREÇÃO: campos do modal não devem encolher no flex
    ============================================================ */
 
-/* Nenhum campo direto do modal-body pode encolher.
-   Sem isso, ao adicionar subtarefas o textarea vai sumindo. */
 .modal-body>input,
 .modal-body>select,
 .modal-body>textarea,
@@ -703,9 +715,7 @@ body.modal-open {
     box-shadow: 0 0 0 3px rgba(245, 124, 0, 0.15);
 }
 
-/* --- Textarea (Observação) ---
-   Regras dedicadas para o campo de observação.
-   Antes ele herdava o padrão do navegador (~2 linhas) e encolhia no flex. */
+/* --- Textarea (Observação e Caminho) --- */
 .modal-body textarea {
     width: 100%;
     min-height: 80px;
@@ -742,7 +752,6 @@ body.modal-open {
     margin-bottom: 0;
 }
 
-/* O botão de adicionar subtarefa não deve encolher nem esticar */
 .subtasks-section>.btn {
     align-self: flex-start;
     flex-shrink: 0;
@@ -1846,7 +1855,7 @@ select[multiple] option:hover {
 }
 
 /* ============================================================
-   1. FUNDO COM NEVE
+   1. FUNDO COM NEVE (CORRIGIDO PARA FICAR VISÍVEL)
    ============================================================ */
 
 body {
@@ -1857,7 +1866,8 @@ body {
     position: relative;
 }
 
-/* Neve caindo — usa um pseudo-elemento com background repetido */
+/* Neve caindo — usa um pseudo-elemento com background repetido.
+   ALTERAÇÃO: cores mais escuras (cinza-azulado) para contrastar com o fundo branco. */
 body::before {
     content: '';
     position: fixed;
@@ -1868,13 +1878,13 @@ body::before {
     pointer-events: none;
     z-index: 9999;
     background-image:
-        radial-gradient(circle, rgba(255, 255, 255, 0.95) 2px, transparent 2px),
-        radial-gradient(circle, rgba(255, 255, 255, 0.7) 1.5px, transparent 1.5px),
-        radial-gradient(circle, rgba(255, 255, 255, 0.85) 1px, transparent 1px);
+        radial-gradient(circle, rgba(180, 200, 220, 0.9) 2.5px, transparent 2.5px),
+        radial-gradient(circle, rgba(200, 215, 230, 0.7) 1.5px, transparent 1.5px),
+        radial-gradient(circle, rgba(160, 180, 205, 0.8) 1px, transparent 1px);
     background-size: 200px 200px, 150px 150px, 100px 100px;
     background-position: 0 0, 40px 60px, 130px 270px;
     animation: neveCaindo 20s linear infinite;
-    opacity: 0.55;
+    opacity: 0.8;
 }
 
 @keyframes neveCaindo {
@@ -2247,7 +2257,7 @@ body::before {
 
 @media (max-width: 700px) {
     body::before {
-        opacity: 0.35;
+        opacity: 0.5;
     }
 }
 
@@ -2255,21 +2265,3 @@ body::before {
    FIM DO TEMA NATALINO 🎄
    Para desativar, apague este bloco do style.css
    ============================================================ */
-
-   /* ============================================================
-   BOTÃO DE STANDBY
-   ============================================================ */
-
-.standby-btn {
-    background: none;
-    border: none;
-    cursor: pointer;
-    font-size: 14px;
-    padding: 2px 6px;
-    border-radius: 4px;
-    transition: 0.15s;
-}
-
-.standby-btn:hover {
-    background: #f0f1f4;
-}
