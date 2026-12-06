@@ -1,6 +1,6 @@
 /* ============================================================
    script.js - Lógica completa do Dashboard 
-   (COM GANTT, FILTROS, NOTIFICAÇÕES, VENDEDOR E CAMINHO)
+   (COM GANTT, FILTROS, NOTIFICAÇÕES, VENDEDOR, CAMINHO E STANDBY)
    ============================================================ */
 
 // --- Estado ---
@@ -404,7 +404,7 @@ function addPageNumberToContainer(container, page) {
 }
 
 // ============================================================
-//  CRIAÇÃO DO CARD
+//  CRIAÇÃO DO CARD (COM STANDBY)
 // ============================================================
 
 function createTaskCard(task) {
@@ -437,6 +437,14 @@ function createTaskCard(task) {
     }
 
     if (isOverdue) title.innerHTML += ' <span style="color:#ff4d4f;font-size:12px;">🔴 ATRASADA</span>';
+
+    // --- INDICADOR VISUAL DE STANDBY ---
+    if (task.standby === 1) {
+        card.style.opacity = '0.7';
+        card.style.background = '#f5f5f5';
+        title.innerHTML += ' <span style="font-size: 10px; background: #F57C00; color: white; padding: 2px 6px; border-radius: 4px; margin-left: 6px;">⏸️ STAND BY</span>';
+    }
+
     card.appendChild(title);
 
     if (task.criador_nome) {
@@ -618,6 +626,25 @@ function createTaskCard(task) {
         actions.appendChild(approveBtn);
     }
 
+    // --- BOTÃO DE STANDBY ---
+    const standbyBtn = document.createElement('button');
+    standbyBtn.innerHTML = task.standby === 1 ? '▶️' : '⏸️';
+    standbyBtn.title = task.standby === 1 ? 'Retomar tarefa' : 'Colocar em Standby';
+    standbyBtn.className = 'standby-btn';
+
+    if (task.standby === 1) {
+        standbyBtn.style.color = '#F57C00';
+    } else {
+        standbyBtn.style.color = '#2196F3';
+    }
+
+    standbyBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        alternarStandby(task.id);
+    });
+
+    actions.appendChild(standbyBtn);
+
     const deleteBtn = document.createElement('button');
     deleteBtn.innerHTML = '🗑️';
     deleteBtn.className = 'delete-btn';
@@ -697,6 +724,20 @@ async function moveTask(id, direction, targetStatus = null) {
         task.status = newStatus;
         await carregarTarefasDoServidor();
     } catch (error) { alert(error.message); }
+}
+
+async function alternarStandby(taskId) {
+    const task = tarefas.find(t => t.id === taskId);
+    if (!task) return;
+
+    const novoStandby = task.standby === 1 ? 0 : 1;
+    try {
+        await alternarStandbyTarefa(taskId, novoStandby);
+        task.standby = novoStandby;
+        render();
+    } catch (error) {
+        alert(error.message);
+    }
 }
 
 async function verificarEAtualizarStatusTarefa(taskId) {
@@ -1315,38 +1356,3 @@ window.carregarTarefasDoServidor = carregarTarefasDoServidor;
 window.render = render;
 window.verificarEAtualizarStatusTarefa = verificarEAtualizarStatusTarefa;
 window.toggleCurtain = toggleCurtain;
-
-// ============================================================
-//  FUNÇÃO AUXILIAR PARA SELECIONAR PASTA (SEM CARREGAR ARQUIVOS)
-// ============================================================
-
-async function selecionarPasta(textareaId) {
-    try {
-        // Abre o seletor nativo de diretórios. 
-        // O 'read: false' (ou não pedir permissão) garante que ele não leia os arquivos.
-        const dirHandle = await window.showDirectoryPicker({ mode: 'read' });
-
-        const textarea = document.getElementById(textareaId);
-        if (textarea && dirHandle) {
-            // O nome da pasta selecionada
-            const nomePasta = dirHandle.name;
-
-            if (textarea.value.trim() !== '') {
-                textarea.value += '\n' + nomePasta;
-            } else {
-                textarea.value = nomePasta;
-            }
-
-            alert(`📂 Pasta selecionada: ${nomePasta}\n\nO navegador por segurança não fornece o caminho absoluto (ex: C:\\Users\\...). Você pode editar o campo e adicionar o caminho completo manualmente.`);
-        }
-    } catch (err) {
-        if (err.name === 'AbortError') {
-            // O usuário cancelou a seleção, não faz nada
-            return;
-        }
-        console.error('Erro ao selecionar pasta:', err);
-        alert('Não foi possível abrir o seletor de pastas. Seu navegador pode não suportar essa função (tente usar o Chrome ou Edge).');
-    }
-}
-
-window.selecionarPasta = selecionarPasta;

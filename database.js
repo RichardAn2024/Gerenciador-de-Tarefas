@@ -51,7 +51,7 @@ async function inicializarBanco() {
         `);
         console.log('✅ Tabela usuarios criada/verificada');
 
-        // 2. Tabela de tarefas - COM OBSERVACAO E VENDEDOR
+        // 2. Tabela de tarefas - COM OBSERVACAO, VENDEDOR, CAMINHO E STANDBY
         await db.query(`
             CREATE TABLE IF NOT EXISTS tarefas (
                 id INT PRIMARY KEY AUTO_INCREMENT,
@@ -62,6 +62,7 @@ async function inicializarBanco() {
                 vendedor VARCHAR(100) NULL,
                 prazo DATE NULL,
                 aprovado TINYINT DEFAULT 0,
+                standby TINYINT DEFAULT 0,
                 data_finalizacao DATE NULL,
                 observacao TEXT NULL,
                 caminho_arquivos TEXT NULL,
@@ -105,6 +106,24 @@ async function inicializarBanco() {
             }
         } catch (e) {
             console.error('⚠️ Erro ao verificar/criar coluna caminho_arquivos:', e.message);
+        }
+
+        // 2.3. Garantir coluna standby em bancos já existentes
+        try {
+            const [cols3] = await db.query(`
+                SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS
+                WHERE TABLE_SCHEMA = DATABASE()
+                  AND TABLE_NAME = 'tarefas'
+                  AND COLUMN_NAME = 'standby'
+            `);
+            if (cols3.length === 0) {
+                await db.query(`ALTER TABLE tarefas ADD COLUMN standby TINYINT DEFAULT 0 AFTER aprovado`);
+                console.log('✅ Coluna standby adicionada em tarefas');
+            } else {
+                console.log('✅ Coluna standby já existe');
+            }
+        } catch (e) {
+            console.error('⚠️ Erro ao verificar/criar coluna standby:', e.message);
         }
 
         // 3. Tabela de subtarefas

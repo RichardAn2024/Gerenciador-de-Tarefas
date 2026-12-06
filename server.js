@@ -80,7 +80,7 @@ async function deleteUsuario(id) {
 async function getTarefas() {
     try {
         const [rows] = await db.query(`
-            SELECT t.*, t.aprovado, t.observacao, t.vendedor, t.caminho_arquivos,
+            SELECT t.*, t.aprovado, t.observacao, t.vendedor, t.caminho_arquivos, t.standby,
                    u.nome as criador_nome,
                    GROUP_CONCAT(DISTINCT r.usuario_id) as responsaveis_ids,
                    GROUP_CONCAT(DISTINCT u2.nome) as responsaveis_nomes
@@ -127,7 +127,7 @@ async function getTarefas() {
 async function getTarefasAssistencia() {
     try {
         const [rows] = await db.query(`
-            SELECT t.*, t.aprovado, t.observacao, t.vendedor, t.caminho_arquivos,
+            SELECT t.*, t.aprovado, t.observacao, t.vendedor, t.caminho_arquivos, t.standby,
                    u.nome as criador_nome,
                    GROUP_CONCAT(DISTINCT r.usuario_id) as responsaveis_ids,
                    GROUP_CONCAT(DISTINCT u2.nome) as responsaveis_nomes
@@ -319,6 +319,17 @@ app.patch('/api/tarefas/:id/aprovar', async (req, res) => {
 app.patch('/api/tarefas/:id/desaprovar', async (req, res) => {
     await db.query('UPDATE tarefas SET aprovado = 0 WHERE id = ?', [parseInt(req.params.id)]);
     res.json({ mensagem: 'Aprovação removida!' });
+});
+
+app.patch('/api/tarefas/:id/standby', async (req, res) => {
+    try {
+        const { standby } = req.body;
+        await db.query('UPDATE tarefas SET standby = ? WHERE id = ?', [standby, parseInt(req.params.id)]);
+        res.json({ mensagem: 'Standby atualizado!' });
+    } catch (error) {
+        console.error('Erro ao atualizar standby:', error);
+        res.status(500).json({ erro: 'Erro interno' });
+    }
 });
 
 app.patch('/api/subtarefas/:id', async (req, res) => {

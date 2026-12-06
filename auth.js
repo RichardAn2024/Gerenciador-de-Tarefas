@@ -159,7 +159,7 @@ async function apiRequest(endpoint, options = {}) {
 }
 
 // ============================================================
-//  FUNÇÕES DE TAREFAS (COM OBSERVAÇÃO, VENDEDOR E CAMINHO)
+//  FUNÇÕES DE TAREFAS (COM OBSERVAÇÃO, VENDEDOR, CAMINHO E STANDBY)
 // ============================================================
 
 async function carregarTarefas() {
@@ -206,6 +206,18 @@ async function atualizarStatusTarefa(id, status) {
     if (!response.ok) {
         const data = await response.json();
         throw new Error(data.erro || 'Erro ao atualizar status');
+    }
+    return response.json();
+}
+
+async function alternarStandbyTarefa(id, standby) {
+    const response = await apiRequest(`/tarefas/${id}/standby`, {
+        method: 'PATCH',
+        body: JSON.stringify({ standby })
+    });
+    if (!response.ok) {
+        const data = await response.json();
+        throw new Error(data.erro || 'Erro ao atualizar standby');
     }
     return response.json();
 }
@@ -299,6 +311,7 @@ window.carregarTarefasAssistencia = carregarTarefasAssistencia;
 window.criarTarefa = criarTarefa;
 window.atualizarTarefa = atualizarTarefa;
 window.atualizarStatusTarefa = atualizarStatusTarefa;
+window.alternarStandbyTarefa = alternarStandbyTarefa;
 window.alternarSubtarefa = alternarSubtarefa;
 window.deletarTarefa = deletarTarefa;
 window.listarUsuarios = listarUsuarios;
