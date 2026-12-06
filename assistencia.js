@@ -895,8 +895,6 @@ async function salvarEdicaoComVerificacao() {
     try {
         await atualizarTarefa(editingTaskId, titulo, tag, subtarefas, responsaveis, prazo, observacao, vendedor);
         await carregarTarefasDoServidor();
-        const task = tarefas.find(t => t.id === editingTaskId);
-        if (task && task.subtarefas && task.subtarefas.length > 0) await verificarEAtualizarStatusTarefa(editingTaskId);
         closeEditModal();
         render();
     } catch (error) { alert(error.message); }
