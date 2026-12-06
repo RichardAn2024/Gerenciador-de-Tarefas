@@ -241,9 +241,9 @@
                         placeholder="Digite o caminho ou clique em Procurar..." style="flex: 1;"></textarea>
                     <button type="button" class="btn btn-outline"
                         onclick="document.getElementById('fileInputCreate').click()" style="white-space: nowrap;">📂
-                        Procurar</button>
-                    <input type="file" id="fileInputCreate" style="display: none;"
-                        onchange="preencherCaminho('createCaminhoArquivos', this)" />
+                        Procurar Pasta</button>
+                    <input type="file" id="fileInputCreate" webkitdirectory directory style="display: none;"
+                        onchange="preencherCaminhoPasta('createCaminhoArquivos', this)" />
                 </div>
 
                 <div class="subtasks-section">
@@ -318,9 +318,9 @@
                         style="flex: 1;"></textarea>
                     <button type="button" class="btn btn-outline"
                         onclick="document.getElementById('fileInputEdit').click()" style="white-space: nowrap;">📂
-                        Procurar</button>
-                    <input type="file" id="fileInputEdit" style="display: none;"
-                        onchange="preencherCaminho('editCaminhoArquivos', this)" />
+                        Procurar Pasta</button>
+                    <input type="file" id="fileInputEdit" webkitdirectory directory style="display: none;"
+                        onchange="preencherCaminhoPasta('editCaminhoArquivos', this)" />
                 </div>
 
                 <div class="subtasks-section">

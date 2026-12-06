@@ -486,7 +486,7 @@ function createTaskCard(task) {
         card.appendChild(responsavelEl);
     }
 
-    // --- VENDEDOR (abaixo do responsável) ---
+    // --- VENDEDOR ---
     if (task.vendedor) {
         const vendedorEl = document.createElement('div');
         vendedorEl.className = 'task-vendedor';
@@ -495,7 +495,7 @@ function createTaskCard(task) {
         card.appendChild(vendedorEl);
     }
 
-    // --- TAG (abaixo do vendedor) ---
+    // --- TAG ---
     if (task.tag) {
         const tagEl = document.createElement('div');
         tagEl.className = 'task-tag';
@@ -533,7 +533,6 @@ function createTaskCard(task) {
         card.appendChild(prazoEl);
     }
 
-    // --- EXIBIR DATA DE FINALIZAÇÃO ---
     if (task.status === 'done' && task.data_finalizacao) {
         const finalizadoEl = document.createElement('div');
         finalizadoEl.className = 'task-date task-finalizado';
@@ -549,7 +548,6 @@ function createTaskCard(task) {
         card.appendChild(finalizadoEl);
     }
 
-    // --- EXIBIR OBSERVAÇÃO ---
     if (task.observacao) {
         const obsEl = document.createElement('div');
         obsEl.className = 'task-observacao';
@@ -558,7 +556,6 @@ function createTaskCard(task) {
         card.appendChild(obsEl);
     }
 
-    // --- EXIBIR CAMINHO DOS ARQUIVOS ---
     if (task.caminho_arquivos) {
         const caminhoEl = document.createElement('div');
         caminhoEl.className = 'task-caminho';
@@ -1066,29 +1063,28 @@ window.render = render;
 window.verificarEAtualizarStatusTarefa = verificarEAtualizarStatusTarefa;
 
 // ============================================================
-//  FUNÇÃO AUXILIAR PARA O BOTÃO PROCURAR
+//  FUNÇÃO AUXILIAR PARA O BOTÃO PROCURAR PASTA
 // ============================================================
 
-function preencherCaminho(textareaId, inputFile) {
+function preencherCaminhoPasta(textareaId, inputFile) {
     if (inputFile.files && inputFile.files.length > 0) {
-        let caminho = inputFile.value;
-
-        if (caminho.includes('fakepath')) {
-            caminho = caminho.replace(/^C:\\fakepath\\/, '');
-            alert('⚠️ O navegador por segurança não fornece o caminho completo. Foi preenchido apenas o nome do arquivo. Você pode editar e adicionar o caminho da pasta manualmente.');
-        }
+        // webkitRelativePath retorna algo como "MinhaPasta/arquivo1.pdf"
+        // Pegamos apenas o primeiro nível (o nome da pasta)
+        const primeiraPasta = inputFile.files[0].webkitRelativePath.split('/')[0];
 
         const textarea = document.getElementById(textareaId);
         if (textarea) {
             if (textarea.value.trim() !== '') {
-                textarea.value += '\n' + caminho;
+                textarea.value += '\n' + primeiraPasta;
             } else {
-                textarea.value = caminho;
+                textarea.value = primeiraPasta;
             }
         }
+
+        alert(`📂 Pasta selecionada: ${primeiraPasta}\n\nO navegador por segurança não fornece o caminho completo (ex: C:\\Users\\...). Você pode editar o campo e adicionar o caminho completo se precisar.`);
 
         inputFile.value = '';
     }
 }
 
-window.preencherCaminho = preencherCaminho;
+window.preencherCaminhoPasta = preencherCaminhoPasta;
