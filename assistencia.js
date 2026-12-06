@@ -1068,8 +1068,6 @@ window.verificarEAtualizarStatusTarefa = verificarEAtualizarStatusTarefa;
 
 function preencherCaminhoPasta(textareaId, inputFile) {
     if (inputFile.files && inputFile.files.length > 0) {
-        // webkitRelativePath retorna algo como "MinhaPasta/arquivo1.pdf"
-        // Pegamos apenas o primeiro nível (o nome da pasta)
         const primeiraPasta = inputFile.files[0].webkitRelativePath.split('/')[0];
 
         const textarea = document.getElementById(textareaId);

@@ -25,7 +25,6 @@
             <button class="modal-close" onclick="toggleCurtain()">&times;</button>
         </div>
         <div class="curtain-content" style="padding: 0; background: #f9f9f9;">
-            <!-- O gráfico será renderizado aqui -->
             <div id="ganttContainer" style="width: 100%; height: 100%; overflow: auto;"></div>
         </div>
     </div>
@@ -65,7 +64,6 @@
                     <span id="userName">Usuário</span>
                     <a href="assistencia.html" class="btn btn-outline btn-sm">🔧 Assistência</a>
 
-                    <!-- BOTÃO DO SINO -->
                     <button class="btn btn-outline btn-sm" id="notificationBtn"
                         style="position: relative; font-size: 16px;">
                         🔔
@@ -89,7 +87,6 @@
                 <button class="btn btn-outline btn-sm" id="clearSearchBtn">✕ Limpar</button>
             </div>
 
-            <!-- FILTRO DE STATUS (SELECT) -->
             <div class="filter-container">
                 <label for="filterStatus">📌 Status:</label>
                 <select id="filterStatus">
@@ -108,7 +105,6 @@
                 </select>
             </div>
 
-            <!-- ===== ORDENAÇÃO ===== -->
             <div class="sort-container">
                 <label for="sortBy">📊 Ordenar por:</label>
                 <select id="sortBy">
@@ -127,7 +123,6 @@
             <button class="btn btn-outline" id="clearAllBtn">🗑️ Limpar tudo</button>
         </div>
 
-        <!-- ===== PAGINAÇÃO - TOPO ===== -->
         <div class="pagination-container pagination-top" id="paginationContainerTop">
             <div class="pagination-controls">
                 <button class="btn btn-outline btn-sm" id="prevPageBtnTop" disabled>◀ Anterior</button>
@@ -137,7 +132,6 @@
             <div class="page-numbers" id="pageNumbersTop"></div>
         </div>
 
-        <!-- ===== Board ===== -->
         <div class="board" id="board">
             <div class="column" data-status="todo">
                 <div class="column-header">
@@ -153,7 +147,6 @@
                 <div class="task-list" id="list-doing"></div>
             </div>
 
-            <!-- COLUNA DE APROVAÇÃO -->
             <div class="column" data-status="approval">
                 <div class="column-header">
                     <div class="column-title">⏳ Aguardando Aprovação <span class="column-count"
@@ -170,7 +163,6 @@
             </div>
         </div>
 
-        <!-- ===== PAGINAÇÃO - RODAPÉ ===== -->
         <div class="pagination-container pagination-bottom" id="paginationContainerBottom">
             <div class="pagination-controls">
                 <button class="btn btn-outline btn-sm" id="prevPageBtnBottom" disabled>◀ Anterior</button>
@@ -230,7 +222,6 @@
                 <label for="createPrazo">📅 Data de Prazo:</label>
                 <input type="date" id="createPrazo" />
 
-                <!-- CAMPO DE OBSERVAÇÃO -->
                 <label for="createObservacao">📝 Observação:</label>
                 <textarea id="createObservacao" rows="3" placeholder="Digite uma observação..."></textarea>
 
@@ -241,10 +232,12 @@
                         placeholder="Digite o caminho ou clique em Procurar..." style="flex: 1;"></textarea>
                     <button type="button" class="btn btn-outline"
                         onclick="document.getElementById('fileInputCreate').click()" style="white-space: nowrap;">📂
-                        Procurar Pasta</button>
+                        Selecionar Pasta</button>
                     <input type="file" id="fileInputCreate" webkitdirectory directory style="display: none;"
                         onchange="preencherCaminhoPasta('createCaminhoArquivos', this)" />
                 </div>
+                <small style="color: #6b6f76; font-size: 12px; display: block; margin-top: 4px;">⚠️ O navegador não
+                    libera o caminho absoluto (C:\...). O nome da pasta será preenchido.</small>
 
                 <div class="subtasks-section">
                     <label>📋 Subtarefas:</label>
@@ -307,7 +300,6 @@
                 <label for="editPrazo">📅 Data de Prazo:</label>
                 <input type="date" id="editPrazo" />
 
-                <!-- CAMPO DE OBSERVAÇÃO -->
                 <label for="editObservacao">📝 Observação:</label>
                 <textarea id="editObservacao" rows="3" placeholder="Digite uma observação..."></textarea>
 
@@ -318,10 +310,12 @@
                         style="flex: 1;"></textarea>
                     <button type="button" class="btn btn-outline"
                         onclick="document.getElementById('fileInputEdit').click()" style="white-space: nowrap;">📂
-                        Procurar Pasta</button>
+                        Selecionar Pasta</button>
                     <input type="file" id="fileInputEdit" webkitdirectory directory style="display: none;"
                         onchange="preencherCaminhoPasta('editCaminhoArquivos', this)" />
                 </div>
+                <small style="color: #6b6f76; font-size: 12px; display: block; margin-top: 4px;">⚠️ O navegador não
+                    libera o caminho absoluto (C:\...). O nome da pasta será preenchido.</small>
 
                 <div class="subtasks-section">
                     <label>📋 Subtarefas:</label>
@@ -360,9 +354,7 @@
                 <h2>🔔 Notificações</h2>
                 <button class="modal-close" id="closeNotificationModalBtn">&times;</button>
             </div>
-            <div class="modal-body" id="notificationList" style="max-height: 400px; overflow-y: auto;">
-                <!-- As notificações vão aparecer aqui via JavaScript -->
-            </div>
+            <div class="modal-body" id="notificationList" style="max-height: 400px; overflow-y: auto;"></div>
             <div class="modal-footer">
                 <button class="btn btn-primary" id="markAsReadBtn">Marcar todas como lidas</button>
             </div>
