@@ -64,6 +64,7 @@ async function inicializarBanco() {
                 aprovado TINYINT DEFAULT 0,
                 data_finalizacao DATE NULL,
                 observacao TEXT NULL,
+                caminho_arquivos TEXT NULL,
                 data_criacao TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                 FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE
             )
@@ -86,6 +87,24 @@ async function inicializarBanco() {
             }
         } catch (e) {
             console.error('⚠️ Erro ao verificar/criar coluna vendedor:', e.message);
+        }
+
+        // 2.2. Garantir coluna caminho_arquivos em bancos já existentes
+        try {
+            const [cols2] = await db.query(`
+                SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS
+                WHERE TABLE_SCHEMA = DATABASE()
+                  AND TABLE_NAME = 'tarefas'
+                  AND COLUMN_NAME = 'caminho_arquivos'
+            `);
+            if (cols2.length === 0) {
+                await db.query(`ALTER TABLE tarefas ADD COLUMN caminho_arquivos TEXT NULL AFTER observacao`);
+                console.log('✅ Coluna caminho_arquivos adicionada em tarefas');
+            } else {
+                console.log('✅ Coluna caminho_arquivos já existe');
+            }
+        } catch (e) {
+            console.error('⚠️ Erro ao verificar/criar coluna caminho_arquivos:', e.message);
         }
 
         // 3. Tabela de subtarefas

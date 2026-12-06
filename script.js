@@ -41,6 +41,7 @@ const createVendedor = document.getElementById('createVendedor');
 const createResponsaveis = document.getElementById('createResponsaveis');
 const createPrazo = document.getElementById('createPrazo');
 const createObservacao = document.getElementById('createObservacao');
+const createCaminhoArquivos = document.getElementById('createCaminhoArquivos');
 const subtaskList = document.getElementById('subtaskList');
 const addSubtaskBtn = document.getElementById('addSubtaskBtn');
 const saveCreateBtn = document.getElementById('saveCreateBtn');
@@ -55,6 +56,7 @@ const editVendedor = document.getElementById('editVendedor');
 const editResponsaveis = document.getElementById('editResponsaveis');
 const editPrazo = document.getElementById('editPrazo');
 const editObservacao = document.getElementById('editObservacao');
+const editCaminhoArquivos = document.getElementById('editCaminhoArquivos');
 const editSubtaskList = document.getElementById('editSubtaskList');
 const addEditSubtaskBtn = document.getElementById('addEditSubtaskBtn');
 const saveEditBtn = document.getElementById('saveEditBtn');
@@ -540,6 +542,15 @@ function createTaskCard(task) {
         card.appendChild(obsEl);
     }
 
+    // --- EXIBIR CAMINHO DOS ARQUIVOS ---
+    if (task.caminho_arquivos) {
+        const caminhoEl = document.createElement('div');
+        caminhoEl.className = 'task-caminho';
+        caminhoEl.innerHTML = `📁 <strong>Caminho:</strong> ${task.caminho_arquivos}`;
+        caminhoEl.style.cssText = 'font-size: 12px; color: #555; background: #f0f7ff; padding: 6px 10px; border-radius: 6px; margin-bottom: 6px; white-space: pre-wrap; border-left: 2px solid #2196F3; word-break: break-all;';
+        card.appendChild(caminhoEl);
+    }
+
     const subtasksEl = document.createElement('div');
     subtasksEl.className = 'task-subtasks';
     if (task.subtarefas && task.subtarefas.length > 0) {
@@ -741,6 +752,7 @@ function openCreateModal() {
     Array.from(createResponsaveis.options).forEach(opt => opt.selected = false);
     createPrazo.value = '';
     createObservacao.value = '';
+    if (createCaminhoArquivos) createCaminhoArquivos.value = '';
     subtaskList.innerHTML = '';
     createModal.classList.add('active');
     document.body.classList.add('modal-open');
@@ -824,10 +836,11 @@ async function createTask() {
     const responsaveis = Array.from(createResponsaveis.selectedOptions).map(opt => parseInt(opt.value)).filter(id => !isNaN(id) && id > 0);
     const prazo = createPrazo.value || null;
     const observacao = createObservacao.value.trim() || null;
+    const caminho_arquivos = createCaminhoArquivos ? (createCaminhoArquivos.value.trim() || null) : null;
     const subtarefas = getSubtasksFromContainer(subtaskList);
 
     try {
-        await criarTarefa(titulo, tag, subtarefas, responsaveis, prazo, observacao, vendedor);
+        await criarTarefa(titulo, tag, subtarefas, responsaveis, prazo, observacao, vendedor, caminho_arquivos);
         await carregarTarefasDoServidor();
         closeCreateModal();
         render();
@@ -844,6 +857,7 @@ function openEditModal(taskId) {
     Array.from(editResponsaveis.options).forEach(opt => opt.selected = (task.responsaveis_ids || []).includes(parseInt(opt.value)));
     editPrazo.value = task.prazo || '';
     editObservacao.value = task.observacao || '';
+    if (editCaminhoArquivos) editCaminhoArquivos.value = task.caminho_arquivos || '';
     loadSubtasksIntoContainer(editSubtaskList, task.subtarefas || []);
     editModal.classList.add('active');
     document.body.classList.add('modal-open');
@@ -865,10 +879,11 @@ async function salvarEdicaoComVerificacao() {
     const responsaveis = Array.from(editResponsaveis.selectedOptions).map(opt => parseInt(opt.value)).filter(id => !isNaN(id) && id > 0);
     const prazo = editPrazo.value || null;
     const observacao = editObservacao.value.trim() || null;
+    const caminho_arquivos = editCaminhoArquivos ? (editCaminhoArquivos.value.trim() || null) : null;
     const subtarefas = getEditSubtasks();
 
     try {
-        await atualizarTarefa(editingTaskId, titulo, tag, subtarefas, responsaveis, prazo, observacao, vendedor);
+        await atualizarTarefa(editingTaskId, titulo, tag, subtarefas, responsaveis, prazo, observacao, vendedor, caminho_arquivos);
         await carregarTarefasDoServidor();
         closeEditModal();
         render();
