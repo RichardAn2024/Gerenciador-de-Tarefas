@@ -1,6 +1,6 @@
 /* ============================================================
    script.js - Lógica completa do Dashboard 
-   (COM GANTT EM TELA CHEIA, FILTROS, NOTIFICAÇÕES E DATA)
+   (COM GANTT, FILTROS, NOTIFICAÇÕES, VENDEDOR E CAMINHO)
    ============================================================ */
 
 // --- Estado ---
@@ -404,7 +404,7 @@ function addPageNumberToContainer(container, page) {
 }
 
 // ============================================================
-//  CRIAÇÃO DO CARD (COM DATA DE FINALIZAÇÃO E VENDEDOR)
+//  CRIAÇÃO DO CARD (COM VENDEDOR, CAMINHO E DATA DE FINALIZAÇÃO)
 // ============================================================
 
 function createTaskCard(task) {
@@ -971,7 +971,7 @@ function formatarData(dataStr) {
 }
 
 // ============================================================
-//  LÓGICA DE NOTIFICAÇÕES (COM LIMPEZA SEMANAL E UPDATE FIXO)
+//  LÓGICA DE NOTIFICAÇÕES
 // ============================================================
 
 async function verificarNotificacoes() {
@@ -1059,7 +1059,7 @@ function formatarDataHora(dataStr) {
 }
 
 // ============================================================
-//  LÓGICA DA CORTINA LATERAL E GRÁFICO DE GANTT
+//  CORTINA LATERAL E GANTT
 // ============================================================
 
 function toggleCurtain() {
@@ -1320,3 +1320,31 @@ window.carregarTarefasDoServidor = carregarTarefasDoServidor;
 window.render = render;
 window.verificarEAtualizarStatusTarefa = verificarEAtualizarStatusTarefa;
 window.toggleCurtain = toggleCurtain;
+
+// ============================================================
+//  FUNÇÃO AUXILIAR PARA O BOTÃO PROCURAR
+// ============================================================
+
+function preencherCaminho(textareaId, inputFile) {
+    if (inputFile.files && inputFile.files.length > 0) {
+        let caminho = inputFile.value;
+
+        if (caminho.includes('fakepath')) {
+            caminho = caminho.replace(/^C:\\fakepath\\/, '');
+            alert('⚠️ O navegador por segurança não fornece o caminho completo. Foi preenchido apenas o nome do arquivo. Você pode editar e adicionar o caminho da pasta manualmente.');
+        }
+
+        const textarea = document.getElementById(textareaId);
+        if (textarea) {
+            if (textarea.value.trim() !== '') {
+                textarea.value += '\n' + caminho;
+            } else {
+                textarea.value = caminho;
+            }
+        }
+
+        inputFile.value = '';
+    }
+}
+
+window.preencherCaminho = preencherCaminho;

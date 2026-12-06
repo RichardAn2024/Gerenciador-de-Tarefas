@@ -415,7 +415,7 @@ function addPageNumberToContainer(container, page) {
 }
 
 // ============================================================
-//  CRIAÇÃO DO CARD (COM DATA DE FINALIZAÇÃO, VENDEDOR E CAMINHO)
+//  CRIAÇÃO DO CARD (COM VENDEDOR, CAMINHO E DATA)
 // ============================================================
 
 function createTaskCard(task) {
@@ -1064,3 +1064,31 @@ function configurarEventos() {
 window.carregarTarefasDoServidor = carregarTarefasDoServidor;
 window.render = render;
 window.verificarEAtualizarStatusTarefa = verificarEAtualizarStatusTarefa;
+
+// ============================================================
+//  FUNÇÃO AUXILIAR PARA O BOTÃO PROCURAR
+// ============================================================
+
+function preencherCaminho(textareaId, inputFile) {
+    if (inputFile.files && inputFile.files.length > 0) {
+        let caminho = inputFile.value;
+
+        if (caminho.includes('fakepath')) {
+            caminho = caminho.replace(/^C:\\fakepath\\/, '');
+            alert('⚠️ O navegador por segurança não fornece o caminho completo. Foi preenchido apenas o nome do arquivo. Você pode editar e adicionar o caminho da pasta manualmente.');
+        }
+
+        const textarea = document.getElementById(textareaId);
+        if (textarea) {
+            if (textarea.value.trim() !== '') {
+                textarea.value += '\n' + caminho;
+            } else {
+                textarea.value = caminho;
+            }
+        }
+
+        inputFile.value = '';
+    }
+}
+
+window.preencherCaminho = preencherCaminho;
