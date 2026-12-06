@@ -1317,28 +1317,36 @@ window.verificarEAtualizarStatusTarefa = verificarEAtualizarStatusTarefa;
 window.toggleCurtain = toggleCurtain;
 
 // ============================================================
-//  FUNÇÃO AUXILIAR PARA O BOTÃO PROCURAR PASTA
+//  FUNÇÃO AUXILIAR PARA SELECIONAR PASTA (SEM CARREGAR ARQUIVOS)
 // ============================================================
 
-function preencherCaminhoPasta(textareaId, inputFile) {
-    if (inputFile.files && inputFile.files.length > 0) {
-        // webkitRelativePath retorna algo como "MinhaPasta/arquivo1.pdf"
-        // Pegamos apenas o primeiro nível (o nome da pasta)
-        const primeiraPasta = inputFile.files[0].webkitRelativePath.split('/')[0];
+async function selecionarPasta(textareaId) {
+    try {
+        // Abre o seletor nativo de diretórios. 
+        // O 'read: false' (ou não pedir permissão) garante que ele não leia os arquivos.
+        const dirHandle = await window.showDirectoryPicker({ mode: 'read' });
 
         const textarea = document.getElementById(textareaId);
-        if (textarea) {
+        if (textarea && dirHandle) {
+            // O nome da pasta selecionada
+            const nomePasta = dirHandle.name;
+
             if (textarea.value.trim() !== '') {
-                textarea.value += '\n' + primeiraPasta;
+                textarea.value += '\n' + nomePasta;
             } else {
-                textarea.value = primeiraPasta;
+                textarea.value = nomePasta;
             }
+
+            alert(`📂 Pasta selecionada: ${nomePasta}\n\nO navegador por segurança não fornece o caminho absoluto (ex: C:\\Users\\...). Você pode editar o campo e adicionar o caminho completo manualmente.`);
         }
-
-        alert(`📂 Pasta selecionada: ${primeiraPasta}\n\nO navegador por segurança não fornece o caminho completo (ex: C:\\Users\\...). Você pode editar o campo e adicionar o caminho completo se precisar.`);
-
-        inputFile.value = '';
+    } catch (err) {
+        if (err.name === 'AbortError') {
+            // O usuário cancelou a seleção, não faz nada
+            return;
+        }
+        console.error('Erro ao selecionar pasta:', err);
+        alert('Não foi possível abrir o seletor de pastas. Seu navegador pode não suportar essa função (tente usar o Chrome ou Edge).');
     }
 }
 
-window.preencherCaminhoPasta = preencherCaminhoPasta;
+window.selecionarPasta = selecionarPasta;
