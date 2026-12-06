@@ -241,7 +241,10 @@ function updateColumnHeadersVisibility() {
 function render() {
     let filtered = tarefas;
 
-    if (currentFilter !== 'all') {
+    if (currentFilter === 'standby') {
+        // Filtro especial: mostra apenas tarefas que estão em standby
+        filtered = filtered.filter(t => t.standby === 1);
+    } else if (currentFilter !== 'all') {
         filtered = filtered.filter(t => t.status === currentFilter);
     }
 
