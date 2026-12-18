@@ -31,7 +31,7 @@ const codigosRecuperacao = {};
 
 async function testDbConnection() {
     try {
-        const [result] = await db.query('SELECT 1+1 as test');
+        await db.query('SELECT 1+1 as test');
         console.log('✅ Conexão com o banco OK!');
         return true;
     } catch (error) {
@@ -78,12 +78,7 @@ async function deleteUsuario(id) {
     await db.query('DELETE FROM usuarios WHERE id = ?', [id]);
 }
 
-// ============================================================
-//  ATUALIZAR USUÁRIO (NOME, EMAIL, SENHA) — NOVO
-// ============================================================
-
 async function updateUsuario(id, nome, email, senha) {
-    // Verifica se o email já está em uso por outro usuário
     const [existe] = await db.query(
         'SELECT id FROM usuarios WHERE email = ? AND id != ?',
         [email, id]
@@ -93,14 +88,12 @@ async function updateUsuario(id, nome, email, senha) {
     }
 
     if (senha && senha.trim() !== '') {
-        // Atualiza nome, email e senha
         const senhaHash = bcrypt.hashSync(senha, bcrypt.genSaltSync(10));
         await db.query(
             'UPDATE usuarios SET nome = ?, email = ?, senha = ? WHERE id = ?',
             [nome, email, senhaHash, id]
         );
     } else {
-        // Atualiza só nome e email (mantém senha atual)
         await db.query(
             'UPDATE usuarios SET nome = ?, email = ? WHERE id = ?',
             [nome, email, id]
@@ -314,34 +307,18 @@ app.patch('/api/admin/usuarios/:id/aprovar', async (req, res) => { await updateU
 app.patch('/api/admin/usuarios/:id/rejeitar', async (req, res) => { await updateUsuarioStatus(parseInt(req.params.id), 'rejeitado'); res.json({ mensagem: 'Rejeitado!' }); });
 app.delete('/api/admin/usuarios/:id', async (req, res) => { await deleteUsuario(parseInt(req.params.id)); res.json({ mensagem: 'Deletado!' }); });
 
-// ============================================================
-//  NOVA ROTA: EDITAR USUÁRIO (NOME, EMAIL, SENHA)
-// ============================================================
-
 app.put('/api/admin/usuarios/:id', async (req, res) => {
     try {
         const id = parseInt(req.params.id);
         const { nome, email, senha } = req.body;
 
-        if (isNaN(id) || id <= 0) {
-            return res.status(400).json({ erro: 'ID inválido' });
-        }
-        if (!nome || !nome.trim() || !email || !email.trim()) {
-            return res.status(400).json({ erro: 'Nome e email são obrigatórios' });
-        }
-        if (senha && senha.length < 6) {
-            return res.status(400).json({ erro: 'A senha deve ter pelo menos 6 caracteres' });
-        }
-
-        // Protege o admin principal (id 1) — não pode ser editado
-        if (id === 1) {
-            return res.status(403).json({ erro: 'Não é possível editar o administrador principal' });
-        }
+        if (isNaN(id) || id <= 0) return res.status(400).json({ erro: 'ID inválido' });
+        if (!nome || !nome.trim() || !email || !email.trim()) return res.status(400).json({ erro: 'Nome e email são obrigatórios' });
+        if (senha && senha.length < 6) return res.status(400).json({ erro: 'A senha deve ter pelo menos 6 caracteres' });
+        if (id === 1) return res.status(403).json({ erro: 'Não é possível editar o administrador principal' });
 
         const usuario = await getUsuarioById(id);
-        if (!usuario) {
-            return res.status(404).json({ erro: 'Usuário não encontrado' });
-        }
+        if (!usuario) return res.status(404).json({ erro: 'Usuário não encontrado' });
 
         await updateUsuario(id, nome.trim(), email.trim(), senha);
         res.json({ mensagem: 'Usuário atualizado com sucesso!' });
@@ -415,7 +392,7 @@ app.delete('/api/tarefas/:id', async (req, res) => {
 });
 
 // ============================================================
-//  ROTA DE NOTIFICAÇÕES (COM FILTRO DE DIAS E UPDATE DINÂMICO)
+//  ROTA DE NOTIFICAÇÕES
 // ============================================================
 
 app.get('/api/notificacoes', async (req, res) => {
@@ -462,26 +439,69 @@ app.get('/api/notificacoes', async (req, res) => {
 });
 
 // ============================================================
-//  RECUPERAÇÃO DE SENHA E ESTATÍSTICAS
+//  RECUPERAÇÃO DE SENHA — CÓDIGO NA RESPOSTA (OPÇÃO A)
 // ============================================================
 
 app.post('/api/recuperar', async (req, res) => {
-    const usuario = await getUsuarioByEmail(req.body.email);
-    if (!usuario) return res.status(404).json({ erro: 'Email não encontrado' });
-    const codigo = Math.floor(100000 + Math.random() * 900000).toString();
-    codigosRecuperacao[req.body.email] = { codigo, expiraEm: Date.now() + 15 * 60 * 1000 };
-    res.json({ mensagem: 'Código enviado!', codigo });
+    try {
+        const { email } = req.body;
+
+        if (!email) return res.status(400).json({ erro: 'Email é obrigatório' });
+
+        const usuario = await getUsuarioByEmail(email);
+        if (!usuario) {
+            // Por segurança, não revela se o email existe
+            return res.json({ mensagem: 'Se este email estiver cadastrado, você receberá um código.' });
+        }
+
+        const codigo = Math.floor(100000 + Math.random() * 900000).toString();
+        codigosRecuperacao[email] = {
+            codigo,
+            expiraEm: Date.now() + 15 * 60 * 1000
+        };
+
+        // ⚠️ Devolve o código na resposta — o recuperar.html exibe na tela
+        res.json({
+            mensagem: 'Código gerado! Copie e use na próxima tela.',
+            codigo: codigo
+        });
+    } catch (error) {
+        console.error('❌ Erro em /api/recuperar:', error);
+        res.status(500).json({ erro: 'Erro interno' });
+    }
 });
 
 app.post('/api/resetar-senha', async (req, res) => {
-    const { email, codigo, novaSenha } = req.body;
-    const reg = codigosRecuperacao[email];
-    if (!reg || reg.codigo !== codigo || Date.now() > reg.expiraEm) return res.status(400).json({ erro: 'Código inválido/expirado' });
-    const senhaHash = bcrypt.hashSync(novaSenha, bcrypt.genSaltSync(10));
-    await db.query('UPDATE usuarios SET senha = ? WHERE email = ?', [senhaHash, email]);
-    delete codigosRecuperacao[email];
-    res.json({ mensagem: 'Senha redefinida!' });
+    try {
+        const { email, codigo, novaSenha } = req.body;
+
+        if (!email || !codigo || !novaSenha) {
+            return res.status(400).json({ erro: 'Email, código e nova senha são obrigatórios' });
+        }
+        if (novaSenha.length < 6) {
+            return res.status(400).json({ erro: 'A senha deve ter pelo menos 6 caracteres' });
+        }
+
+        const reg = codigosRecuperacao[email];
+        if (!reg || reg.codigo !== codigo || Date.now() > reg.expiraEm) {
+            return res.status(400).json({ erro: 'Código inválido ou expirado' });
+        }
+
+        const senhaHash = bcrypt.hashSync(novaSenha, bcrypt.genSaltSync(10));
+        await db.query('UPDATE usuarios SET senha = ? WHERE email = ?', [senhaHash, email]);
+
+        delete codigosRecuperacao[email];
+
+        res.json({ mensagem: 'Senha redefinida com sucesso!' });
+    } catch (error) {
+        console.error('❌ Erro em /api/resetar-senha:', error);
+        res.status(500).json({ erro: 'Erro interno' });
+    }
 });
+
+// ============================================================
+//  ESTATÍSTICAS
+// ============================================================
 
 app.get('/api/admin/estatisticas', async (req, res) => {
     const [u] = await db.query('SELECT COUNT(*) as total FROM usuarios');
