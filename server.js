@@ -1,4 +1,4 @@
-// server.js - Versão com MySQL (persistente)
+// server.js - Versão com MySQL (persistente) + edição de usuários pelo admin
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
@@ -45,6 +45,11 @@ async function getUsuarioByEmail(email) {
     return rows && rows.length > 0 ? rows[0] : null;
 }
 
+async function getUsuarioById(id) {
+    const [rows] = await db.query('SELECT * FROM usuarios WHERE id = ?', [id]);
+    return rows && rows.length > 0 ? rows[0] : null;
+}
+
 async function getAllUsuarios() {
     const [rows] = await db.query(`
         SELECT id, nome, email, is_admin, status, criado_em,
@@ -71,6 +76,36 @@ async function updateUsuarioStatus(id, status) {
 
 async function deleteUsuario(id) {
     await db.query('DELETE FROM usuarios WHERE id = ?', [id]);
+}
+
+// ============================================================
+//  ATUALIZAR USUÁRIO (NOME, EMAIL, SENHA) — NOVO
+// ============================================================
+
+async function updateUsuario(id, nome, email, senha) {
+    // Verifica se o email já está em uso por outro usuário
+    const [existe] = await db.query(
+        'SELECT id FROM usuarios WHERE email = ? AND id != ?',
+        [email, id]
+    );
+    if (existe.length > 0) {
+        throw new Error('Este email já está em uso por outro usuário');
+    }
+
+    if (senha && senha.trim() !== '') {
+        // Atualiza nome, email e senha
+        const senhaHash = bcrypt.hashSync(senha, bcrypt.genSaltSync(10));
+        await db.query(
+            'UPDATE usuarios SET nome = ?, email = ?, senha = ? WHERE id = ?',
+            [nome, email, senhaHash, id]
+        );
+    } else {
+        // Atualiza só nome e email (mantém senha atual)
+        await db.query(
+            'UPDATE usuarios SET nome = ?, email = ? WHERE id = ?',
+            [nome, email, id]
+        );
+    }
 }
 
 // ============================================================
@@ -278,6 +313,43 @@ app.get('/api/admin/usuarios', async (req, res) => { res.json(await getAllUsuari
 app.patch('/api/admin/usuarios/:id/aprovar', async (req, res) => { await updateUsuarioStatus(parseInt(req.params.id), 'aprovado'); res.json({ mensagem: 'Aprovado!' }); });
 app.patch('/api/admin/usuarios/:id/rejeitar', async (req, res) => { await updateUsuarioStatus(parseInt(req.params.id), 'rejeitado'); res.json({ mensagem: 'Rejeitado!' }); });
 app.delete('/api/admin/usuarios/:id', async (req, res) => { await deleteUsuario(parseInt(req.params.id)); res.json({ mensagem: 'Deletado!' }); });
+
+// ============================================================
+//  NOVA ROTA: EDITAR USUÁRIO (NOME, EMAIL, SENHA)
+// ============================================================
+
+app.put('/api/admin/usuarios/:id', async (req, res) => {
+    try {
+        const id = parseInt(req.params.id);
+        const { nome, email, senha } = req.body;
+
+        if (isNaN(id) || id <= 0) {
+            return res.status(400).json({ erro: 'ID inválido' });
+        }
+        if (!nome || !nome.trim() || !email || !email.trim()) {
+            return res.status(400).json({ erro: 'Nome e email são obrigatórios' });
+        }
+        if (senha && senha.length < 6) {
+            return res.status(400).json({ erro: 'A senha deve ter pelo menos 6 caracteres' });
+        }
+
+        // Protege o admin principal (id 1) — não pode ser editado
+        if (id === 1) {
+            return res.status(403).json({ erro: 'Não é possível editar o administrador principal' });
+        }
+
+        const usuario = await getUsuarioById(id);
+        if (!usuario) {
+            return res.status(404).json({ erro: 'Usuário não encontrado' });
+        }
+
+        await updateUsuario(id, nome.trim(), email.trim(), senha);
+        res.json({ mensagem: 'Usuário atualizado com sucesso!' });
+    } catch (error) {
+        console.error('Erro ao atualizar usuário:', error.message);
+        res.status(400).json({ erro: error.message || 'Erro ao atualizar usuário' });
+    }
+});
 
 // ============================================================
 //  ROTAS DE TAREFAS

@@ -1,4 +1,4 @@
-// admin.js - Lógica da página de administração com sistema de aprovação
+// admin.js - Lógica da página de administração com sistema de aprovação + edição
 
 // ============================================================
 //  VERIFICAR AUTENTICAÇÃO E PERMISSÃO
@@ -74,9 +74,15 @@ async function carregarUsuarios() {
                 statusHtml = '<span class="badge badge-aprovado" style="background: #4CAF50; color: white;">✅ Aprovado</span>';
             }
 
+            // Escapa nome/email para uso seguro em onclick
+            const nomeEscapado = String(usuario.nome).replace(/'/g, "\\'");
+            const emailEscapado = String(usuario.email).replace(/'/g, "\\'");
+
             // Ações
             let acoesHtml = '';
-            if (usuario.is_admin) {
+            const isAdminPrincipal = usuario.id === 1;
+
+            if (isAdminPrincipal) {
                 acoesHtml = '<span class="badge badge-admin">👑 Admin</span>';
             } else if (usuario.status === 'pendente') {
                 acoesHtml = `
@@ -85,7 +91,8 @@ async function carregarUsuarios() {
                 `;
             } else {
                 acoesHtml = `
-                    <button class="btn btn-danger btn-sm" onclick="confirmarExclusaoUsuario(${usuario.id}, '${usuario.nome}')">🗑️</button>
+                    <button class="btn btn-outline btn-sm" onclick="abrirEdicaoUsuario(${usuario.id}, '${nomeEscapado}', '${emailEscapado}')" title="Editar nome, email e senha">✏️ Editar</button>
+                    <button class="btn btn-danger btn-sm" onclick="confirmarExclusaoUsuario(${usuario.id}, '${nomeEscapado}')">🗑️</button>
                 `;
             }
 
@@ -154,6 +161,60 @@ async function rejeitarUsuario(id) {
 }
 
 // ============================================================
+//  EDITAR USUÁRIO (NOME, EMAIL, SENHA) — NOVO
+// ============================================================
+
+let editingUserId = null;
+
+function abrirEdicaoUsuario(id, nome, email) {
+    editingUserId = id;
+    document.getElementById('editUsuarioNome').value = nome;
+    document.getElementById('editUsuarioEmail').value = email;
+    document.getElementById('editUsuarioSenha').value = '';
+    document.getElementById('editUsuarioModal').classList.add('active');
+}
+
+function fecharEdicaoUsuario() {
+    document.getElementById('editUsuarioModal').classList.remove('active');
+    editingUserId = null;
+}
+
+async function salvarEdicaoUsuario() {
+    if (editingUserId === null) return;
+
+    const nome = document.getElementById('editUsuarioNome').value.trim();
+    const email = document.getElementById('editUsuarioEmail').value.trim();
+    const senha = document.getElementById('editUsuarioSenha').value;
+
+    if (!nome || !email) {
+        alert('Nome e email são obrigatórios.');
+        return;
+    }
+    if (senha && senha.length < 6) {
+        alert('A senha deve ter pelo menos 6 caracteres (ou deixe em branco para não alterar).');
+        return;
+    }
+
+    try {
+        const response = await apiRequest(`/admin/usuarios/${editingUserId}`, {
+            method: 'PUT',
+            body: JSON.stringify({ nome, email, senha })
+        });
+
+        if (response.ok) {
+            await carregarUsuarios();
+            fecharEdicaoUsuario();
+            alert('✅ Usuário atualizado com sucesso!');
+        } else {
+            const data = await response.json();
+            alert(data.erro || 'Erro ao atualizar usuário');
+        }
+    } catch (error) {
+        alert('Erro ao atualizar usuário: ' + error.message);
+    }
+}
+
+// ============================================================
 //  EXCLUIR USUÁRIO
 // ============================================================
 
@@ -216,21 +277,33 @@ function fecharModalConfirmacao() {
 // ============================================================
 
 function configurarEventosAdmin() {
+    // Modal de confirmação
     document.getElementById('cancelConfirmBtn').addEventListener('click', fecharModalConfirmacao);
     document.getElementById('closeConfirmBtn').addEventListener('click', fecharModalConfirmacao);
     document.getElementById('confirmModal').addEventListener('click', (e) => {
         if (e.target === e.currentTarget) fecharModalConfirmacao();
     });
 
+    // Modal de edição de usuário
+    document.getElementById('cancelEditUsuarioBtn').addEventListener('click', fecharEdicaoUsuario);
+    document.getElementById('closeEditUsuarioBtn').addEventListener('click', fecharEdicaoUsuario);
+    document.getElementById('saveEditUsuarioBtn').addEventListener('click', salvarEdicaoUsuario);
+    document.getElementById('editUsuarioModal').addEventListener('click', (e) => {
+        if (e.target === e.currentTarget) fecharEdicaoUsuario();
+    });
+
+    // Logout
     document.getElementById('logoutBtn').addEventListener('click', () => {
         if (confirm('Tem certeza que deseja sair?')) {
             logout();
         }
     });
 
+    // ESC fecha modais
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
             fecharModalConfirmacao();
+            fecharEdicaoUsuario();
         }
     });
 }
@@ -242,3 +315,4 @@ function configurarEventosAdmin() {
 window.confirmarExclusaoUsuario = confirmarExclusaoUsuario;
 window.aprovarUsuario = aprovarUsuario;
 window.rejeitarUsuario = rejeitarUsuario;
+window.abrirEdicaoUsuario = abrirEdicaoUsuario;
