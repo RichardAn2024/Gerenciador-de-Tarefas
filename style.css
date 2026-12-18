@@ -685,18 +685,37 @@ body.modal-open {
     color: #1a1a1a;
 }
 
-.modal-body input[type="text"] {
+/* ============================================================
+   INPUTS DO MODAL — text, email, password, date
+   ============================================================ */
+
+.modal-body input[type="text"],
+.modal-body input[type="email"],
+.modal-body input[type="password"],
+.modal-body input[type="date"] {
     padding: 10px 14px;
     border: 1.5px solid #e1e4e8;
     border-radius: 8px;
     font-size: 15px;
     transition: 0.2s;
+    width: 100%;
+    background: white;
+    color: #1a1a1a;
 }
 
-.modal-body input[type="text"]:focus {
+.modal-body input[type="text"]:focus,
+.modal-body input[type="email"]:focus,
+.modal-body input[type="password"]:focus,
+.modal-body input[type="date"]:focus {
     outline: none;
     border-color: #F57C00;
     box-shadow: 0 0 0 3px rgba(245, 124, 0, 0.15);
+}
+
+.modal-body input[type="text"]::placeholder,
+.modal-body input[type="email"]::placeholder,
+.modal-body input[type="password"]::placeholder {
+    color: #8c929a;
 }
 
 .modal-body select {
@@ -1980,12 +1999,15 @@ body::before {
     box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
 }
 
-/* Selects e inputs com borda natalina */
+/* Selects e inputs com borda natalina — AGORA INCLUI email/password/date */
 .filter-container select,
 .filter-responsavel select,
 .sort-container select,
 .search-input,
 .modal-body input[type="text"],
+.modal-body input[type="email"],
+.modal-body input[type="password"],
+.modal-body input[type="date"],
 .modal-body select,
 .modal-body textarea {
     border-color: rgba(198, 40, 40, 0.2);
@@ -1996,6 +2018,9 @@ body::before {
 .sort-container select:focus,
 .search-input:focus,
 .modal-body input[type="text"]:focus,
+.modal-body input[type="email"]:focus,
+.modal-body input[type="password"]:focus,
+.modal-body input[type="date"]:focus,
 .modal-body select:focus,
 .modal-body textarea:focus {
     border-color: var(--natal-vermelho);
