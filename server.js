@@ -1,9 +1,11 @@
 // server.js - Versão com MySQL (persistente) + edição de usuários pelo admin
+//             + autenticação JWT real + tema natalino global
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
 const db = require('./database');
 const bcrypt = require('bcryptjs');
+const { autenticar, adminApenas, gerarToken, verificarToken } = require('./auth-backend');
 const app = express();
 const PORT = process.env.PORT || 8080;
 
@@ -256,19 +258,17 @@ async function updateTarefaStatus(id, status) {
 async function deleteTarefa(id) { await db.query('DELETE FROM tarefas WHERE id = ?', [id]); }
 async function toggleSubtarefa(id, concluida) { await db.query('UPDATE subtarefas SET concluida = ? WHERE id = ?', [concluida, id]); }
 
+// Retorna o ID do usuário a partir do JWT. Mantido para compatibilidade,
+// mas o middleware `autenticar` já popula req.usuarioId nas rotas protegidas.
 function getUsuarioIdFromToken(authHeader) {
-    if (!authHeader) return 1;
+    if (!authHeader) return null;
     try {
         const token = authHeader.split(' ')[1];
-        if (token && token.startsWith('fake-token-')) {
-            const parts = token.split('-');
-            if (parts.length >= 4) {
-                const id = parseInt(parts[3]);
-                if (!isNaN(id) && id > 0 && id < 1000000) return id;
-            }
-        }
-        return 1;
-    } catch { return 1; }
+        const decoded = verificarToken(token);
+        return decoded ? decoded.id : null;
+    } catch {
+        return null;
+    }
 }
 
 // ============================================================
@@ -284,9 +284,11 @@ app.post('/api/login', async (req, res) => {
         if (usuario.status === 'rejeitado') return res.status(401).json({ erro: 'Seu cadastro foi rejeitado.' });
         if (!bcrypt.compareSync(senha, usuario.senha)) return res.status(401).json({ erro: 'Email ou senha incorretos' });
 
+        const token = gerarToken(usuario.id, usuario.email, usuario.is_admin === 1 ? 1 : 0);
+
         res.json({
             mensagem: 'Login bem-sucedido!',
-            token: `fake-token-${Date.now()}-${usuario.id}`,
+            token: token,
             usuario: { id: usuario.id, nome: usuario.nome, email: usuario.email, isAdmin: usuario.is_admin === 1, status: usuario.status }
         });
     } catch (error) { res.status(500).json({ erro: 'Erro interno' }); }
@@ -301,13 +303,13 @@ app.post('/api/cadastro', async (req, res) => {
     } catch (error) { res.status(500).json({ erro: 'Erro interno' }); }
 });
 
-app.get('/api/usuarios', async (req, res) => { res.json(await getAllUsuarios()); });
-app.get('/api/admin/usuarios', async (req, res) => { res.json(await getAllUsuarios()); });
-app.patch('/api/admin/usuarios/:id/aprovar', async (req, res) => { await updateUsuarioStatus(parseInt(req.params.id), 'aprovado'); res.json({ mensagem: 'Aprovado!' }); });
-app.patch('/api/admin/usuarios/:id/rejeitar', async (req, res) => { await updateUsuarioStatus(parseInt(req.params.id), 'rejeitado'); res.json({ mensagem: 'Rejeitado!' }); });
-app.delete('/api/admin/usuarios/:id', async (req, res) => { await deleteUsuario(parseInt(req.params.id)); res.json({ mensagem: 'Deletado!' }); });
+app.get('/api/usuarios', autenticar, async (req, res) => { res.json(await getAllUsuarios()); });
+app.get('/api/admin/usuarios', autenticar, adminApenas, async (req, res) => { res.json(await getAllUsuarios()); });
+app.patch('/api/admin/usuarios/:id/aprovar', autenticar, adminApenas, async (req, res) => { await updateUsuarioStatus(parseInt(req.params.id), 'aprovado'); res.json({ mensagem: 'Aprovado!' }); });
+app.patch('/api/admin/usuarios/:id/rejeitar', autenticar, adminApenas, async (req, res) => { await updateUsuarioStatus(parseInt(req.params.id), 'rejeitado'); res.json({ mensagem: 'Rejeitado!' }); });
+app.delete('/api/admin/usuarios/:id', autenticar, adminApenas, async (req, res) => { await deleteUsuario(parseInt(req.params.id)); res.json({ mensagem: 'Deletado!' }); });
 
-app.put('/api/admin/usuarios/:id', async (req, res) => {
+app.put('/api/admin/usuarios/:id', autenticar, adminApenas, async (req, res) => {
     try {
         const id = parseInt(req.params.id);
         const { nome, email, senha } = req.body;
@@ -332,45 +334,45 @@ app.put('/api/admin/usuarios/:id', async (req, res) => {
 //  ROTAS DE TAREFAS
 // ============================================================
 
-app.get('/api/tarefas', async (req, res) => { res.json(await getTarefas()); });
-app.get('/api/tarefas/assistencia', async (req, res) => { res.json(await getTarefasAssistencia()); });
+app.get('/api/tarefas', autenticar, async (req, res) => { res.json(await getTarefas()); });
+app.get('/api/tarefas/assistencia', autenticar, async (req, res) => { res.json(await getTarefasAssistencia()); });
 
-app.post('/api/tarefas', async (req, res) => {
+app.post('/api/tarefas', autenticar, async (req, res) => {
     const { titulo, tag, subtarefas, responsaveis, prazo, observacao, vendedor, caminho_arquivos } = req.body;
-    const usuarioId = getUsuarioIdFromToken(req.headers.authorization);
+    const usuarioId = req.usuarioId;
     const id = await createTarefa(usuarioId, titulo, tag, subtarefas, responsaveis, prazo, observacao, vendedor, caminho_arquivos);
     res.json({ id, mensagem: 'Tarefa criada!' });
 });
 
-app.post('/api/tarefas/assistencia', async (req, res) => {
+app.post('/api/tarefas/assistencia', autenticar, async (req, res) => {
     const { titulo, tag, subtarefas, responsaveis, prazo, observacao, vendedor, caminho_arquivos } = req.body;
-    const usuarioId = getUsuarioIdFromToken(req.headers.authorization);
+    const usuarioId = req.usuarioId;
     const id = await createTarefa(usuarioId, titulo, 'assistencia', subtarefas, responsaveis, prazo, observacao, vendedor, caminho_arquivos);
     res.json({ id, mensagem: 'Tarefa criada!' });
 });
 
-app.put('/api/tarefas/:id', async (req, res) => {
+app.put('/api/tarefas/:id', autenticar, async (req, res) => {
     const { titulo, tag, subtarefas, responsaveis, prazo, observacao, vendedor, caminho_arquivos } = req.body;
     await updateTarefa(parseInt(req.params.id), titulo, tag, subtarefas, responsaveis, prazo, observacao, vendedor, caminho_arquivos);
     res.json({ mensagem: 'Tarefa atualizada!' });
 });
 
-app.patch('/api/tarefas/:id/status', async (req, res) => {
+app.patch('/api/tarefas/:id/status', autenticar, async (req, res) => {
     await updateTarefaStatus(parseInt(req.params.id), req.body.status);
     res.json({ mensagem: 'Status atualizado!' });
 });
 
-app.patch('/api/tarefas/:id/aprovar', async (req, res) => {
+app.patch('/api/tarefas/:id/aprovar', autenticar, async (req, res) => {
     await db.query('UPDATE tarefas SET aprovado = 1 WHERE id = ?', [parseInt(req.params.id)]);
     res.json({ mensagem: 'Aprovada!' });
 });
 
-app.patch('/api/tarefas/:id/desaprovar', async (req, res) => {
+app.patch('/api/tarefas/:id/desaprovar', autenticar, async (req, res) => {
     await db.query('UPDATE tarefas SET aprovado = 0 WHERE id = ?', [parseInt(req.params.id)]);
     res.json({ mensagem: 'Aprovação removida!' });
 });
 
-app.patch('/api/tarefas/:id/standby', async (req, res) => {
+app.patch('/api/tarefas/:id/standby', autenticar, async (req, res) => {
     try {
         const { standby } = req.body;
         await db.query('UPDATE tarefas SET standby = ? WHERE id = ?', [standby, parseInt(req.params.id)]);
@@ -381,12 +383,12 @@ app.patch('/api/tarefas/:id/standby', async (req, res) => {
     }
 });
 
-app.patch('/api/subtarefas/:id', async (req, res) => {
+app.patch('/api/subtarefas/:id', autenticar, async (req, res) => {
     await toggleSubtarefa(parseInt(req.params.id), req.body.concluida);
     res.json({ mensagem: 'Subtarefa atualizada!' });
 });
 
-app.delete('/api/tarefas/:id', async (req, res) => {
+app.delete('/api/tarefas/:id', autenticar, async (req, res) => {
     await deleteTarefa(parseInt(req.params.id));
     res.json({ mensagem: 'Tarefa deletada!' });
 });
@@ -395,7 +397,7 @@ app.delete('/api/tarefas/:id', async (req, res) => {
 //  ROTA DE NOTIFICAÇÕES
 // ============================================================
 
-app.get('/api/notificacoes', async (req, res) => {
+app.get('/api/notificacoes', autenticar, async (req, res) => {
     try {
         const dias = parseInt(req.query.dias) || 30;
 
@@ -500,10 +502,47 @@ app.post('/api/resetar-senha', async (req, res) => {
 });
 
 // ============================================================
+//  CONFIGURAÇÕES GLOBAIS (tema natalino)
+// ============================================================
+
+// GET — qualquer usuário autenticado pode ler o estado
+app.get('/api/config/tema-natal', autenticar, async (req, res) => {
+    try {
+        const [rows] = await db.query(
+            "SELECT valor FROM configuracoes WHERE chave = 'tema_natal'"
+        );
+        const ativo = rows.length > 0 && rows[0].valor === 'true';
+        res.json({ ativo });
+    } catch (error) {
+        console.error('❌ Erro ao ler tema natal:', error);
+        res.status(500).json({ erro: 'Erro interno' });
+    }
+});
+
+// PATCH — apenas admin pode alterar
+app.patch('/api/config/tema-natal', autenticar, adminApenas, async (req, res) => {
+    try {
+        const { ativo } = req.body;
+        const valor = ativo ? 'true' : 'false';
+
+        await db.query(
+            `INSERT INTO configuracoes (chave, valor) VALUES ('tema_natal', ?)
+             ON DUPLICATE KEY UPDATE valor = ?`,
+            [valor, valor]
+        );
+
+        res.json({ ativo: !!ativo, mensagem: 'Tema natalino atualizado!' });
+    } catch (error) {
+        console.error('❌ Erro ao salvar tema natal:', error);
+        res.status(500).json({ erro: 'Erro interno' });
+    }
+});
+
+// ============================================================
 //  ESTATÍSTICAS
 // ============================================================
 
-app.get('/api/admin/estatisticas', async (req, res) => {
+app.get('/api/admin/estatisticas', autenticar, adminApenas, async (req, res) => {
     const [u] = await db.query('SELECT COUNT(*) as total FROM usuarios');
     const [t] = await db.query('SELECT COUNT(*) as total FROM tarefas');
     const [s] = await db.query('SELECT COUNT(*) as total FROM subtarefas');

@@ -1,4 +1,5 @@
-// database.js - Configuração MySQL com nova tabela tarefa_responsaveis e coluna observacao
+// database.js - Configuração MySQL com nova tabela tarefa_responsaveis, coluna observacao
+//               + tabela configuracoes (tema natalino global)
 const mysql = require('mysql2');
 require('dotenv').config();
 
@@ -151,7 +152,23 @@ async function inicializarBanco() {
         `);
         console.log('✅ Tabela tarefa_responsaveis criada/verificada');
 
-        // 5. Verificar/Criar admin padrão
+        // 5. Tabela de configurações globais (tema natalino, etc.)
+        await db.query(`
+            CREATE TABLE IF NOT EXISTS configuracoes (
+                chave VARCHAR(50) PRIMARY KEY,
+                valor VARCHAR(255) NOT NULL,
+                atualizado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+            )
+        `);
+        console.log('✅ Tabela configuracoes criada/verificada');
+
+        // 5.1. Valor inicial do tema natalino (se não existir)
+        await db.query(`
+            INSERT IGNORE INTO configuracoes (chave, valor) VALUES ('tema_natal', 'false')
+        `);
+        console.log('✅ Configuração tema_natal inicializada');
+
+        // 6. Verificar/Criar admin padrão
         const [rows] = await db.query('SELECT * FROM usuarios WHERE is_admin = 1 LIMIT 1');
 
         if (rows.length === 0) {
