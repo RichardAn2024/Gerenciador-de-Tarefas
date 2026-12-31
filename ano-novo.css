@@ -741,3 +741,76 @@ body.ano-novo .task-card[style*="opacity: 0.7"] .task-subtasks {
 body.ano-novo .task-card[style*="opacity: 0.7"] .subtask-item .subtask-text.done {
     color: rgba(255, 255, 255, 0.45) !important;
 }
+
+/* ============================================================
+   19. CORREÇÃO — Tag do card no tema Ano Novo
+   ============================================================ */
+
+/* Tag genérica (inline style: background #eef2f7, color #4a4a4a) */
+body.ano-novo .task-tag {
+    background: rgba(255, 215, 0, 0.15) !important;
+    color: var(--ano-dourado) !important;
+    border: 1px solid rgba(255, 215, 0, 0.35) !important;
+}
+
+/* Tag "Assistência" (inline style: background #e3f2fd, color #1565C0) */
+body.ano-novo .task-tag[style*="#e3f2fd"],
+body.ano-novo .task-tag[style*="rgb(227, 242, 253)"] {
+    background: rgba(0, 230, 118, 0.2) !important;
+    color: #69F0AE !important;
+    border: 1px solid rgba(0, 230, 118, 0.45) !important;
+}
+
+/* Tag "Urgente" (inline style: background #ffd6d6, color #b33636) */
+body.ano-novo .task-tag[style*="#ffd6d6"],
+body.ano-novo .task-tag[style*="rgb(255, 214, 214)"] {
+    background: rgba(233, 30, 99, 0.25) !important;
+    color: #FF80AB !important;
+    border: 1px solid rgba(233, 30, 99, 0.45) !important;
+}
+
+/* Tag "Importante" (inline style: background #fff3d6, color #b37a36) */
+body.ano-novo .task-tag[style*="#fff3d6"],
+body.ano-novo .task-tag[style*="rgb(255, 243, 214)"] {
+    background: rgba(255, 152, 0, 0.25) !important;
+    color: #FFB74D !important;
+    border: 1px solid rgba(255, 152, 0, 0.45) !important;
+}
+
+/* Tag "Tranquilo" (inline style: background #d6eeff, color #0066cc) */
+body.ano-novo .task-tag[style*="#d6eeff"],
+body.ano-novo .task-tag[style*="rgb(214, 238, 255)"] {
+    background: rgba(0, 188, 212, 0.25) !important;
+    color: #4DD0E1 !important;
+    border: 1px solid rgba(0, 188, 212, 0.45) !important;
+}
+
+/* Reforça o texto claro em qualquer tag */
+body.ano-novo .task-tag strong {
+    color: inherit !important;
+}
+
+/* Vendedor (já coberto no bloco 8, mas reforçando) */
+body.ano-novo .task-vendedor {
+    background: linear-gradient(135deg, rgba(255, 215, 0, 0.2) 0%, rgba(233, 30, 99, 0.2) 100%) !important;
+    color: var(--ano-dourado) !important;
+    border: 1px solid rgba(255, 215, 0, 0.4) !important;
+}
+
+/* Responsável (reforçando) */
+body.ano-novo .task-responsavel {
+    background: linear-gradient(135deg, rgba(0, 230, 118, 0.15) 0%, rgba(0, 188, 212, 0.15) 100%) !important;
+    color: var(--ano-branco) !important;
+    border: 1px solid rgba(0, 230, 118, 0.4) !important;
+}
+
+body.ano-novo .task-responsavel strong {
+    color: #69F0AE !important;
+}
+
+/* Criador (reforçando) */
+body.ano-novo .task-criador {
+    background: rgba(13, 27, 62, 0.85) !important;
+    color: rgba(255, 255, 255, 0.9) !important;
+    border: 1px solid rgba(255, 215, 0, 0.25) !important;
+}
