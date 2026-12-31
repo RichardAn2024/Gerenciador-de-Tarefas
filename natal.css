@@ -1,0 +1,420 @@
+/* ============================================================
+   🎄 TEMA NATALINO — VolControl (escopado em body.natal)
+   Ative/desative com o botão 🎄 no header ou via natal.js
+   ============================================================ */
+
+/* --- Variáveis natalinas --- */
+body.natal {
+    --natal-vermelho: #C62828;
+    --natal-vermelho-escuro: #8E0000;
+    --natal-verde: #2E7D32;
+    --natal-verde-escuro: #1B5E20;
+    --natal-dourado: #FFD700;
+    --natal-dourado-escuro: #F9A825;
+    --natal-neve: #FAFAFA;
+    --natal-branco: #FFFFFF;
+}
+
+/* ============================================================
+   1. FUNDO COM NEVE
+   ============================================================ */
+body.natal {
+    background-color: var(--natal-neve);
+    background-image:
+        radial-gradient(circle at 15% 20%, rgba(198, 40, 40, 0.05) 0%, transparent 50%),
+        radial-gradient(circle at 85% 80%, rgba(46, 125, 50, 0.05) 0%, transparent 50%);
+    position: relative;
+}
+
+body.natal::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 9999;
+    background-image:
+        radial-gradient(circle, rgba(180, 200, 220, 0.9) 2.5px, transparent 2.5px),
+        radial-gradient(circle, rgba(200, 215, 230, 0.7) 1.5px, transparent 1.5px),
+        radial-gradient(circle, rgba(160, 180, 205, 0.8) 1px, transparent 1px);
+    background-size: 200px 200px, 150px 150px, 100px 100px;
+    background-position: 0 0, 40px 60px, 130px 270px;
+    animation: neveCaindo 20s linear infinite;
+    opacity: 0.8;
+}
+
+@keyframes neveCaindo {
+    0% {
+        background-position: 0 0, 40px 60px, 130px 270px;
+    }
+
+    100% {
+        background-position: 0 200px, 40px 260px, 130px 370px;
+    }
+}
+
+/* ============================================================
+   2. LOGO NATALINO
+   ============================================================ */
+body.natal .logo-text::before {
+    content: '🎄 ';
+}
+
+body.natal .logo-text::after {
+    content: ' 🎅';
+}
+
+body.natal .logo-text span {
+    color: var(--natal-vermelho);
+}
+
+/* ============================================================
+   3. HEADER
+   ============================================================ */
+body.natal .header {
+    background: linear-gradient(135deg, rgba(198, 40, 40, 0.06) 0%, rgba(46, 125, 50, 0.06) 100%);
+    padding: 16px 20px;
+    border-radius: 16px;
+    border: 1px solid rgba(198, 40, 40, 0.1);
+    box-shadow: 0 2px 12px rgba(198, 40, 40, 0.08);
+}
+
+body.natal .stats {
+    background: var(--natal-branco);
+    border: 1px solid rgba(198, 40, 40, 0.15);
+}
+
+body.natal .stat-number {
+    color: var(--natal-vermelho);
+}
+
+body.natal .user-info {
+    background: var(--natal-branco);
+    border: 1px solid rgba(198, 40, 40, 0.15);
+}
+
+/* ============================================================
+   4. BOTÕES
+   ============================================================ */
+body.natal .btn-primary {
+    background: linear-gradient(135deg, var(--natal-vermelho) 0%, var(--natal-vermelho-escuro) 100%);
+    color: var(--natal-branco);
+    box-shadow: 0 2px 8px rgba(198, 40, 40, 0.3);
+}
+
+body.natal .btn-primary:hover {
+    background: linear-gradient(135deg, var(--natal-vermelho-escuro) 0%, #5D0000 100%);
+    box-shadow: 0 4px 16px rgba(198, 40, 40, 0.4);
+    transform: translateY(-1px);
+}
+
+body.natal .btn-outline {
+    border-color: rgba(198, 40, 40, 0.3);
+    color: var(--natal-vermelho-escuro);
+}
+
+body.natal .btn-outline:hover {
+    background: rgba(198, 40, 40, 0.08);
+    border-color: var(--natal-vermelho);
+    color: var(--natal-vermelho);
+}
+
+body.natal .btn-danger {
+    background: linear-gradient(135deg, #D32F2F 0%, #B71C1C 100%);
+}
+
+/* ============================================================
+   5. TOOLBAR
+   ============================================================ */
+body.natal .toolbar {
+    background: rgba(255, 255, 255, 0.95);
+    border: 1px solid rgba(198, 40, 40, 0.1);
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+}
+
+body.natal .filter-container select,
+body.natal .filter-responsavel select,
+body.natal .sort-container select,
+body.natal .search-input,
+body.natal .modal-body input[type="text"],
+body.natal .modal-body input[type="email"],
+body.natal .modal-body input[type="password"],
+body.natal .modal-body input[type="date"],
+body.natal .modal-body select,
+body.natal .modal-body textarea {
+    border-color: rgba(198, 40, 40, 0.2);
+}
+
+body.natal .filter-container select:focus,
+body.natal .filter-responsavel select:focus,
+body.natal .sort-container select:focus,
+body.natal .search-input:focus,
+body.natal .modal-body input[type="text"]:focus,
+body.natal .modal-body input[type="email"]:focus,
+body.natal .modal-body input[type="password"]:focus,
+body.natal .modal-body input[type="date"]:focus,
+body.natal .modal-body select:focus,
+body.natal .modal-body textarea:focus {
+    border-color: var(--natal-vermelho);
+    box-shadow: 0 0 0 3px rgba(198, 40, 40, 0.15);
+}
+
+/* ============================================================
+   6. COLUNAS DO KANBAN
+   ============================================================ */
+body.natal .column {
+    background: linear-gradient(180deg, #F5F5F5 0%, #EDEDED 100%);
+    border: 1px solid rgba(198, 40, 40, 0.06);
+}
+
+body.natal .column[data-status="todo"] .column-title {
+    color: var(--natal-vermelho);
+}
+
+body.natal .column[data-status="doing"] .column-title {
+    color: var(--natal-dourado-escuro);
+}
+
+body.natal .column[data-status="approval"] .column-title {
+    color: var(--natal-vermelho);
+}
+
+body.natal .column[data-status="done"] .column-title {
+    color: var(--natal-verde);
+}
+
+/* ============================================================
+   7. CARDS
+   ============================================================ */
+body.natal .task-card {
+    border-left-color: var(--natal-vermelho);
+    background: var(--natal-branco);
+    position: relative;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04), 0 0 0 1px rgba(198, 40, 40, 0.04);
+}
+
+body.natal .task-card:hover {
+    box-shadow: 0 4px 16px rgba(198, 40, 40, 0.12), 0 0 0 1px rgba(198, 40, 40, 0.08);
+}
+
+body.natal .task-card::after {
+    content: '🎀';
+    position: absolute;
+    top: 6px;
+    right: 8px;
+    font-size: 14px;
+    opacity: 0.85;
+    pointer-events: none;
+    filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.1));
+}
+
+body.natal .task-card.aprovada::after {
+    content: '🎁';
+}
+
+body.natal .task-card.aprovada {
+    border-left-color: var(--natal-verde) !important;
+    background: linear-gradient(135deg, #F1F8E9 0%, #E8F5E9 100%) !important;
+}
+
+body.natal .task-card[style*="border-left-color: rgb(255, 77, 79)"]::after {
+    content: '🔔';
+}
+
+/* ============================================================
+   8. TAGS NATALINAS
+   ============================================================ */
+body.natal .tag.urgent {
+    background: #FFEBEE;
+    color: var(--natal-vermelho-escuro);
+    border: 1px solid rgba(198, 40, 40, 0.2);
+}
+
+body.natal .tag.important {
+    background: #FFF8E1;
+    color: var(--natal-dourado-escuro);
+    border: 1px solid rgba(249, 168, 37, 0.3);
+}
+
+body.natal .tag.tranquilo {
+    background: #E3F2FD;
+    color: #1565C0;
+    border: 1px solid rgba(33, 150, 243, 0.3);
+}
+
+body.natal .tag.assistencia {
+    background: #E8F5E9;
+    color: var(--natal-verde-escuro);
+    border: 1px solid rgba(46, 125, 50, 0.2);
+}
+
+body.natal .tag.vendedor,
+body.natal .task-vendedor {
+    background: linear-gradient(135deg, #FFEBEE 0%, #FCE4EC 100%) !important;
+    color: var(--natal-vermelho-escuro) !important;
+    border: 1px solid rgba(198, 40, 40, 0.25) !important;
+}
+
+/* ============================================================
+   9. RESPONSÁVEL / CRIADOR
+   ============================================================ */
+body.natal .task-responsavel {
+    background: linear-gradient(135deg, #E8F5E9 0%, #E3F2FD 100%) !important;
+    border: 1px solid var(--natal-verde) !important;
+}
+
+body.natal .task-responsavel strong {
+    color: var(--natal-verde-escuro) !important;
+}
+
+body.natal .task-criador {
+    border: 1px solid rgba(198, 40, 40, 0.15) !important;
+}
+
+/* ============================================================
+   10. MODAIS
+   ============================================================ */
+body.natal .modal-content {
+    background: var(--natal-branco);
+    border: 2px solid rgba(198, 40, 40, 0.1);
+    box-shadow: 0 20px 60px rgba(198, 40, 40, 0.15);
+}
+
+body.natal .modal-header {
+    background: linear-gradient(135deg, rgba(198, 40, 40, 0.04) 0%, rgba(46, 125, 50, 0.04) 100%);
+    border-bottom: 1px solid rgba(198, 40, 40, 0.15);
+}
+
+body.natal .modal-header h2 {
+    color: var(--natal-vermelho-escuro);
+}
+
+body.natal .modal-footer {
+    background: linear-gradient(135deg, rgba(198, 40, 40, 0.02) 0%, rgba(46, 125, 50, 0.02) 100%);
+}
+
+/* ============================================================
+   11. PAGINAÇÃO
+   ============================================================ */
+body.natal .page-number-btn.active {
+    background: var(--natal-vermelho);
+    border-color: var(--natal-vermelho);
+    color: var(--natal-branco);
+}
+
+body.natal .page-number-btn:hover {
+    border-color: var(--natal-vermelho);
+    color: var(--natal-vermelho);
+}
+
+/* ============================================================
+   12. LOGIN / CADASTRO
+   ============================================================ */
+body.natal.auth-page::before {
+    background:
+        radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.6) 0%, transparent 3%),
+        radial-gradient(circle at 80% 20%, rgba(255, 255, 255, 0.5) 0%, transparent 2%),
+        radial-gradient(circle at 60% 70%, rgba(255, 255, 255, 0.7) 0%, transparent 3%),
+        radial-gradient(circle at 30% 80%, rgba(255, 255, 255, 0.4) 0%, transparent 2%),
+        rgba(0, 0, 0, 0.5);
+    animation: estrelasPiscando 6s ease-in-out infinite;
+}
+
+@keyframes estrelasPiscando {
+
+    0%,
+    100% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: 0.85;
+    }
+}
+
+body.natal .auth-box {
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    box-shadow:
+        0 8px 32px rgba(0, 0, 0, 0.3),
+        inset 0 1px 0 rgba(255, 255, 255, 0.3),
+        0 0 60px rgba(198, 40, 40, 0.15);
+}
+
+body.natal .auth-logo .logo-text::before {
+    content: '🎄 ';
+}
+
+body.natal .auth-logo .logo-text::after {
+    content: ' 🎅';
+}
+
+body.natal .auth-logo .logo-text span {
+    color: var(--natal-dourado);
+}
+
+body.natal .auth-box .btn-primary {
+    background: linear-gradient(135deg, var(--natal-vermelho) 0%, var(--natal-vermelho-escuro) 100%);
+    box-shadow: 0 4px 16px rgba(198, 40, 40, 0.4);
+}
+
+body.natal .auth-box .btn-primary:hover {
+    background: linear-gradient(135deg, var(--natal-vermelho-escuro) 0%, #5D0000 100%);
+    box-shadow: 0 6px 24px rgba(198, 40, 40, 0.5);
+}
+
+body.natal .auth-links a {
+    color: var(--natal-dourado);
+}
+
+body.natal .auth-links a:hover {
+    color: #FFEB3B;
+}
+
+/* ============================================================
+   13. BADGES
+   ============================================================ */
+body.natal .admin-badge {
+    background: linear-gradient(135deg, var(--natal-vermelho) 0%, var(--natal-vermelho-escuro) 100%);
+}
+
+body.natal .badge-aprovado {
+    background: linear-gradient(135deg, var(--natal-verde) 0%, var(--natal-verde-escuro) 100%);
+}
+
+/* ============================================================
+   14. DETALHES FINAIS
+   ============================================================ */
+body.natal .modal-body::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, var(--natal-vermelho) 0%, var(--natal-verde) 100%);
+}
+
+body.natal ::selection {
+    background: rgba(198, 40, 40, 0.2);
+    color: var(--natal-vermelho-escuro);
+}
+
+/* ============================================================
+   15. RESPONSIVIDADE
+   ============================================================ */
+@media (max-width: 700px) {
+    body.natal::before {
+        opacity: 0.5;
+    }
+}
+
+/* ============================================================
+   16. ACESSIBILIDADE — respeita prefers-reduced-motion
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+    body.natal::before {
+        animation: none;
+        opacity: 0.3;
+    }
+
+    body.natal.auth-page::before {
+        animation: none;
+    }
+}
