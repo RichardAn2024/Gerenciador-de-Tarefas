@@ -5,7 +5,7 @@
      (GET /api/config/tema-natal).
    - Apenas o admin vê o botão 🎄/🎅 e pode alterar
      (PATCH /api/config/tema-natal).
-   - O estado é persistido no MySQL (tabela configuracoes).
+   - Exclusividade: ativar natal desativa ano novo.
    ============================================================ */
 
 (function () {
@@ -72,6 +72,9 @@
     function aplicarTema(ativo) {
         if (!document.body) return;
 
+        // Exclusividade: remove a classe do outro tema
+        if (ativo) document.body.classList.remove('ano-novo');
+
         document.body.classList.toggle('natal', ativo);
 
         const btn = document.getElementById(BUTTON_ID);
@@ -92,7 +95,6 @@
         const atual = document.body.classList.contains('natal');
         const novo = !atual;
 
-        // Desabilita botão enquanto salva
         const btn = document.getElementById(BUTTON_ID);
         if (btn) btn.disabled = true;
 
@@ -131,7 +133,6 @@
             headerRight.appendChild(btn);
         }
 
-        // Aplica o estado atual ao botão
         aplicarTema(document.body.classList.contains('natal'));
     }
 
@@ -140,11 +141,8 @@
     // ------------------------------------------------------------
 
     async function init() {
-        // Busca estado global e aplica para TODOS (admin ou não)
         const ativo = await fetchEstadoGlobal();
         aplicarTema(ativo);
-
-        // Só admin cria o botão
         criarBotao();
     }
 
@@ -155,7 +153,7 @@
     }
 
     // ------------------------------------------------------------
-    //  Sincroniza entre abas (via evento storage)
+    //  Sincroniza entre abas
     // ------------------------------------------------------------
 
     window.addEventListener('storage', async function (e) {
@@ -166,7 +164,7 @@
     });
 
     // ------------------------------------------------------------
-    //  API global (debug / uso manual)
+    //  API global
     // ------------------------------------------------------------
 
     window.toggleNatalTheme = toggle;

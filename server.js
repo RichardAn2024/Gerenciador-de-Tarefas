@@ -1,5 +1,5 @@
 // server.js - Versão com MySQL (persistente) + edição de usuários pelo admin
-//             + autenticação JWT real + tema natalino global
+//             + autenticação JWT real + temas natalino e ano novo globais
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
@@ -258,8 +258,6 @@ async function updateTarefaStatus(id, status) {
 async function deleteTarefa(id) { await db.query('DELETE FROM tarefas WHERE id = ?', [id]); }
 async function toggleSubtarefa(id, concluida) { await db.query('UPDATE subtarefas SET concluida = ? WHERE id = ?', [concluida, id]); }
 
-// Retorna o ID do usuário a partir do JWT. Mantido para compatibilidade,
-// mas o middleware `autenticar` já popula req.usuarioId nas rotas protegidas.
 function getUsuarioIdFromToken(authHeader) {
     if (!authHeader) return null;
     try {
@@ -441,7 +439,7 @@ app.get('/api/notificacoes', autenticar, async (req, res) => {
 });
 
 // ============================================================
-//  RECUPERAÇÃO DE SENHA — CÓDIGO NA RESPOSTA (OPÇÃO A)
+//  RECUPERAÇÃO DE SENHA
 // ============================================================
 
 app.post('/api/recuperar', async (req, res) => {
@@ -452,7 +450,6 @@ app.post('/api/recuperar', async (req, res) => {
 
         const usuario = await getUsuarioByEmail(email);
         if (!usuario) {
-            // Por segurança, não revela se o email existe
             return res.json({ mensagem: 'Se este email estiver cadastrado, você receberá um código.' });
         }
 
@@ -462,7 +459,6 @@ app.post('/api/recuperar', async (req, res) => {
             expiraEm: Date.now() + 15 * 60 * 1000
         };
 
-        // ⚠️ Devolve o código na resposta — o recuperar.html exibe na tela
         res.json({
             mensagem: 'Código gerado! Copie e use na próxima tela.',
             codigo: codigo
@@ -502,10 +498,10 @@ app.post('/api/resetar-senha', async (req, res) => {
 });
 
 // ============================================================
-//  CONFIGURAÇÕES GLOBAIS (tema natalino)
+//  CONFIGURAÇÕES GLOBAIS (temas natalino e ano novo)
 // ============================================================
 
-// GET — qualquer usuário autenticado pode ler o estado
+// GET — tema natalino (qualquer usuário autenticado)
 app.get('/api/config/tema-natal', autenticar, async (req, res) => {
     try {
         const [rows] = await db.query(
@@ -519,7 +515,7 @@ app.get('/api/config/tema-natal', autenticar, async (req, res) => {
     }
 });
 
-// PATCH — apenas admin pode alterar
+// PATCH — tema natalino (apenas admin, com exclusividade)
 app.patch('/api/config/tema-natal', autenticar, adminApenas, async (req, res) => {
     try {
         const { ativo } = req.body;
@@ -531,9 +527,58 @@ app.patch('/api/config/tema-natal', autenticar, adminApenas, async (req, res) =>
             [valor, valor]
         );
 
+        // Exclusividade: se ativou natal, desativa ano novo
+        if (ativo) {
+            await db.query(
+                `INSERT INTO configuracoes (chave, valor) VALUES ('tema_ano_novo', 'false')
+                 ON DUPLICATE KEY UPDATE valor = 'false'`
+            );
+        }
+
         res.json({ ativo: !!ativo, mensagem: 'Tema natalino atualizado!' });
     } catch (error) {
         console.error('❌ Erro ao salvar tema natal:', error);
+        res.status(500).json({ erro: 'Erro interno' });
+    }
+});
+
+// GET — tema de Ano Novo (qualquer usuário autenticado)
+app.get('/api/config/tema-ano-novo', autenticar, async (req, res) => {
+    try {
+        const [rows] = await db.query(
+            "SELECT valor FROM configuracoes WHERE chave = 'tema_ano_novo'"
+        );
+        const ativo = rows.length > 0 && rows[0].valor === 'true';
+        res.json({ ativo });
+    } catch (error) {
+        console.error('❌ Erro ao ler tema ano novo:', error);
+        res.status(500).json({ erro: 'Erro interno' });
+    }
+});
+
+// PATCH — tema de Ano Novo (apenas admin, com exclusividade)
+app.patch('/api/config/tema-ano-novo', autenticar, adminApenas, async (req, res) => {
+    try {
+        const { ativo } = req.body;
+        const valor = ativo ? 'true' : 'false';
+
+        await db.query(
+            `INSERT INTO configuracoes (chave, valor) VALUES ('tema_ano_novo', ?)
+             ON DUPLICATE KEY UPDATE valor = ?`,
+            [valor, valor]
+        );
+
+        // Exclusividade: se ativou ano novo, desativa natal
+        if (ativo) {
+            await db.query(
+                `INSERT INTO configuracoes (chave, valor) VALUES ('tema_natal', 'false')
+                 ON DUPLICATE KEY UPDATE valor = 'false'`
+            );
+        }
+
+        res.json({ ativo: !!ativo, mensagem: 'Tema de Ano Novo atualizado!' });
+    } catch (error) {
+        console.error('❌ Erro ao salvar tema ano novo:', error);
         res.status(500).json({ erro: 'Erro interno' });
     }
 });
