@@ -557,3 +557,187 @@ body.ano-novo ::selection {
         animation: none;
     }
 }
+
+/* ============================================================
+   17. CORREÇÃO DE CONTRASTE — elementos com fundo branco
+   ============================================================ */
+
+/* Subtarefas */
+body.ano-novo .task-subtasks {
+    background: transparent;
+    border-top-color: rgba(255, 215, 0, 0.15);
+}
+
+body.ano-novo .subtask-item {
+    color: rgba(255, 255, 255, 0.85);
+}
+
+body.ano-novo .subtask-item .subtask-text {
+    color: rgba(255, 255, 255, 0.85);
+}
+
+body.ano-novo .subtask-item .subtask-text.done {
+    color: rgba(255, 255, 255, 0.45);
+}
+
+/* Observação (inline style no JS: background #f9f9f9) */
+body.ano-novo .task-observacao {
+    background: rgba(13, 27, 62, 0.85) !important;
+    color: rgba(255, 255, 255, 0.9) !important;
+    border-left-color: var(--ano-dourado) !important;
+}
+
+/* Caminho dos arquivos (inline style no JS: background #f0f7ff) */
+body.ano-novo .task-caminho {
+    background: rgba(13, 27, 62, 0.85) !important;
+    color: rgba(255, 255, 255, 0.9) !important;
+    border-left-color: #4DD0E1 !important;
+}
+
+/* Data de finalização (inline style no JS: background #e8f5e9) */
+body.ano-novo .task-finalizado {
+    background: rgba(0, 230, 118, 0.15) !important;
+    color: #69F0AE !important;
+    border-color: rgba(0, 230, 118, 0.4) !important;
+}
+
+/* Prazo (inline style no JS: background rgba(245,124,0,0.08)) */
+body.ano-novo .task-prazo {
+    background: rgba(255, 215, 0, 0.12) !important;
+    color: var(--ano-dourado) !important;
+}
+
+body.ano-novo .task-prazo[style*="color: #ff4d4f"] {
+    background: rgba(233, 30, 99, 0.2) !important;
+    color: #FF80AB !important;
+}
+
+/* Tags e badges dentro do card */
+body.ano-novo .task-tag,
+body.ano-novo .task-vendedor,
+body.ano-novo .task-responsavel,
+body.ano-novo .task-criador {
+    color: var(--ano-branco) !important;
+}
+
+/* Contador de subtarefas */
+body.ano-novo .task-subtasks>div:first-child {
+    color: rgba(255, 255, 255, 0.6) !important;
+}
+
+/* Estado vazio */
+body.ano-novo .empty-state {
+    background: rgba(13, 27, 62, 0.5);
+    border-color: rgba(255, 215, 0, 0.2);
+    color: rgba(255, 255, 255, 0.6);
+}
+
+/* Texto geral dentro do card */
+body.ano-novo .task-card,
+body.ano-novo .task-card * {
+    color: inherit;
+}
+
+body.ano-novo .task-card {
+    color: var(--ano-branco);
+}
+
+/* Botões de ação do card */
+body.ano-novo .task-actions button {
+    color: rgba(255, 255, 255, 0.7);
+}
+
+body.ano-novo .task-actions button:hover {
+    background: rgba(255, 215, 0, 0.15);
+    color: var(--ano-dourado);
+}
+
+/* Carimbo de aprovado */
+body.ano-novo .stamp-approved {
+    background: linear-gradient(135deg, #00E676 0%, #00B248 100%);
+    color: var(--ano-azul);
+}
+
+/* Coluna "Aguardando Aprovação" — card com fundo amarelo claro no style.css */
+body.ano-novo .column[data-status="approval"] .task-card {
+    background: rgba(21, 35, 74, 0.95) !important;
+    border-left-color: var(--ano-rosa) !important;
+}
+
+/* Coluna "Concluído" — card com fundo verde claro no style.css */
+body.ano-novo .column[data-status="done"] .task-card {
+    background: rgba(21, 35, 74, 0.95) !important;
+}
+
+/* Card aprovado — manter fundo escuro */
+body.ano-novo .task-card.aprovada {
+    background: linear-gradient(135deg, #0B2E1F 0%, #0D1B3E 100%) !important;
+    color: var(--ano-branco) !important;
+}
+
+/* Inputs dentro de modais (já cobertos, mas reforçando) */
+body.ano-novo .modal-body input,
+body.ano-novo .modal-body select,
+body.ano-novo .modal-body textarea {
+    background: rgba(13, 27, 62, 0.9) !important;
+    color: var(--ano-branco) !important;
+}
+
+/* Tabela do admin */
+body.ano-novo .admin-panel {
+    background: rgba(13, 27, 62, 0.85);
+    color: var(--ano-branco);
+}
+
+body.ano-novo .admin-table th {
+    background: rgba(21, 35, 74, 0.95);
+    color: var(--ano-dourado);
+    border-bottom-color: rgba(255, 215, 0, 0.2);
+}
+
+body.ano-novo .admin-table td {
+    color: var(--ano-branco);
+    border-bottom-color: rgba(255, 215, 0, 0.1);
+}
+
+body.ano-novo .admin-table tr:hover td {
+    background: rgba(255, 215, 0, 0.05);
+}
+
+/* ============================================================
+   18. CORREÇÃO — Cards em STANDBY no tema Ano Novo
+   ============================================================ */
+
+/* Remove a opacidade e o fundo claro inline do standby */
+body.ano-novo .task-card[style*="opacity: 0.7"] {
+    opacity: 1 !important;
+    background: rgba(21, 35, 74, 0.95) !important;
+    border-left-color: #FF9800 !important;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(255, 152, 0, 0.15) !important;
+}
+
+/* Reforça o texto claro no card em standby */
+body.ano-novo .task-card[style*="opacity: 0.7"] .task-title,
+body.ano-novo .task-card[style*="opacity: 0.7"] .task-date,
+body.ano-novo .task-card[style*="opacity: 0.7"] .task-criador,
+body.ano-novo .task-card[style*="opacity: 0.7"] .task-responsavel,
+body.ano-novo .task-card[style*="opacity: 0.7"] .subtask-item,
+body.ano-novo .task-card[style*="opacity: 0.7"] .subtask-text {
+    color: var(--ano-branco) !important;
+}
+
+/* Badge "STAND BY" — mantém laranja, mas com contraste melhor */
+body.ano-novo .task-card[style*="opacity: 0.7"] .task-title span[style*="STAND BY"] {
+    background: #FF9800 !important;
+    color: var(--ano-azul) !important;
+    font-weight: 700 !important;
+}
+
+/* Subtarefas dentro do card em standby */
+body.ano-novo .task-card[style*="opacity: 0.7"] .task-subtasks {
+    border-top-color: rgba(255, 152, 0, 0.3) !important;
+}
+
+body.ano-novo .task-card[style*="opacity: 0.7"] .subtask-item .subtask-text.done {
+    color: rgba(255, 255, 255, 0.45) !important;
+}
